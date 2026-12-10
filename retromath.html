@@ -326,13 +326,26 @@
                             ESTABLISH FRANCHISE & ENTER FRONT OFFICE ▶
                         </button>
                     </div>
-                    <div class="bg-slate-950/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-center">
-                        <div class="text-xs font-black text-amber-300 uppercase mb-2">ROAD TO THE SUPER BOWL</div>
-                        <ul class="text-xs text-slate-300 space-y-2 font-semibold">
-                            <li>&bull; Build your custom NFL franchise with custom city, name, and colors.</li>
-                            <li>&bull; Use the **NFL Trade Block** to trade for superstars like J. Jefferson, P. Mahomes, S. Barkley, or M. Garrett.</li>
-                            <li>&bull; Win **3 Regular Season / Playoff Games** to reach **SUPER BOWL LXII** and hoist the Lombardi Trophy!</li>
-                        </ul>
+                    <div class="flex flex-col gap-3">
+                        <div class="bg-slate-950/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-center">
+                            <div class="text-xs font-black text-amber-300 uppercase mb-2">ROAD TO THE SUPER BOWL</div>
+                            <ul class="text-xs text-slate-300 space-y-2 font-semibold">
+                                <li>&bull; Build your custom NFL franchise with custom city, name, and colors.</li>
+                                <li>&bull; Use the **NFL Trade Block** to trade for superstars like J. Jefferson, P. Mahomes, S. Barkley, or M. Garrett.</li>
+                                <li>&bull; Win **3 Regular Season / Playoff Games** to reach **SUPER BOWL LXII** and hoist the Lombardi Trophy!</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-950/80 rounded-xl p-4 border border-sky-500/40 flex flex-col gap-2">
+                            <div class="text-xs font-black text-sky-400 uppercase">2. LOAD EXISTING FRANCHISE CODE</div>
+                            <div class="flex gap-2">
+                                <input id="franLoadCodeInput" type="text" placeholder="PASTE SAVE CODE..."
+                                       class="flex-1 bg-slate-800 text-amber-300 font-mono font-bold text-xs px-3 py-2 rounded-lg border border-slate-600 uppercase outline-none">
+                                <button onclick="loadFranchiseFromCode()" class="btn-retro bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs px-4 py-2 rounded-lg uppercase">
+                                    LOAD
+                                </button>
+                            </div>
+                            <div id="franLoadError" class="hidden text-[11px] font-bold text-rose-400"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -351,6 +364,22 @@
 
                     <!-- NFL Trade Block & Next Matchup -->
                     <div class="flex flex-col gap-4">
+                        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] font-black text-amber-400 uppercase">FRANCHISE SAVE CODE</div>
+                                <div id="franActiveCodeDisplay" class="font-mono text-xs font-black text-white select-all break-all">---</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="copyActiveFranchiseCode()" class="btn-retro bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] px-3 py-1.5 rounded-lg uppercase">
+                                    COPY CODE
+                                </button>
+                                <button onclick="switchFranchisePrompt()" class="btn-retro bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-[11px] px-3 py-1.5 rounded-lg border border-slate-600 uppercase">
+                                    NEW / LOAD
+                                </button>
+                            </div>
+                        </div>
+
+
                         <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl p-4">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-black text-indigo-300 uppercase">🔄 NFL TRADE CENTER</span>
@@ -377,6 +406,28 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+
+        <!-- FRANCHISE CODE WARNING MODAL (5-SECOND MANDATORY WAIT) -->
+        <div id="franCodeWarningModal" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-md w-full text-center shadow-2xl flex flex-col gap-4">
+                <div class="text-3xl">⚠️</div>
+                <div class="pixel-font text-amber-400 text-xs sm:text-sm leading-relaxed">SAVE YOUR FRANCHISE CODE!</div>
+                <p class="text-xs sm:text-sm text-slate-200 font-bold leading-relaxed">
+                    Write down or copy your Franchise Code below! You <span class="text-amber-300 underline">MUST</span> enter this exact code if you want to load your franchise again later.
+                </p>
+                <div class="bg-slate-950 border border-slate-700 rounded-xl p-3 flex flex-col gap-2">
+                    <div id="franModalCodeText" class="font-mono text-sm font-black text-emerald-400 select-all break-all">---</div>
+                    <button id="franModalCopyBtn" onclick="copyModalFranchiseCode()" class="btn-retro bg-slate-800 hover:bg-slate-700 text-amber-300 font-black text-xs py-2 rounded-lg border border-slate-600 uppercase">
+                        📋 COPY CODE TO CLIPBOARD
+                    </button>
+                </div>
+                <button id="franWarningContinueBtn" disabled onclick="dismissFranchiseCodeWarning()"
+                        class="btn-retro w-full bg-slate-700 text-slate-400 cursor-not-allowed font-black text-xs py-3.5 rounded-xl uppercase">
+                    PLEASE WAIT 5s...
+                </button>
             </div>
         </div>
 
@@ -1279,7 +1330,7 @@ function initTeamSelectUI() {
     homeSel.innerHTML = '';
     TEAM_KEYS.forEach(code => {
         const t = TEAMS[code];
-        const label = `${t.city} {t.ovr} OVR)`;
+        const label = `${t.city} (${t.ovr} OVR)`;
         awaySel.add(new Option(label, code));
         homeSel.add(new Option(label, code));
     });
@@ -1311,13 +1362,13 @@ function updateTeamFaceOffUI() {
     const awayRib = document.getElementById('awayRibbon');
     awayRib.style.background = away.primary;
     awayRib.style.color = away.secondary;
-    awayRib.innerHTML = `{state.awayCode}<br>${state.awayCode}`;
+    awayRib.innerHTML = `${state.awayCode}<br>${state.awayCode}<br>${state.awayCode}`;
 
 
     const homeRib = document.getElementById('homeRibbon');
     homeRib.style.background = home.primary;
     homeRib.style.color = home.secondary;
-    homeRib.innerHTML = `{state.homeCode}<br>${state.homeCode}`;
+    homeRib.innerHTML = `${state.homeCode}<br>${state.homeCode}<br>${state.homeCode}`;
 
 
     // Sort top 3 highest OVR players for each team
@@ -1327,7 +1378,7 @@ function updateTeamFaceOffUI() {
 
     document.getElementById('awayTop3Bar').innerHTML = awayTop3.map((p, i) => `
         <span class="flex items-center gap-1 ${i > 0 ? 'pl-2 border-l border-slate-700' : ''}">
-            <span class="{i === 0 ? '✖' : '★'}</span>
+            <span class="${i === 0 ? 'text-amber-400' : 'text-sky-400'}">${i === 0 ? '✖' : '★'}</span>
             <span class="text-white">${p.name.toUpperCase()}</span>
             <span class="text-slate-400 text-[10px]">(${p.ovr})</span>
         </span>
@@ -1336,7 +1387,7 @@ function updateTeamFaceOffUI() {
 
     document.getElementById('homeTop3Bar').innerHTML = homeTop3.map((p, i) => `
         <span class="flex items-center gap-1 ${i > 0 ? 'pl-2 border-l border-slate-700' : ''}">
-            <span class="{i === 0 ? '✖' : '★'}</span>
+            <span class="${i === 0 ? 'text-amber-400' : 'text-sky-400'}">${i === 0 ? '✖' : '★'}</span>
             <span class="text-white">${p.name.toUpperCase()}</span>
             <span class="text-slate-400 text-[10px]">(${p.ovr})</span>
         </span>
@@ -1534,7 +1585,7 @@ function openMainMenu() {
     document.getElementById('controlsHud').classList.add('hidden');
     if (state.franchise) {
         document.getElementById('menuFranchiseStatus').textContent =
-            `${state.franchise.city.toUpperCase()} {state.franchise.wins}-${state.franchise.losses})`;
+            `${state.franchise.city.toUpperCase()} (${state.franchise.wins}-${state.franchise.losses})`;
     }
 }
 
@@ -1663,6 +1714,169 @@ function setPracticeDrill(drill) {
 
 // ---------------- FRANCHISE MODE (CREATE TEAM, TRADE PLAYERS, WIN SUPER BOWL) ----------------
 const FRANCHISE_SCHEDULE = ['CLE', 'BAL', 'KC', 'PHI']; // 3 Season/Playoff games + Super Bowl!
+let franWarningTimerId = null;
+
+
+function encodeFranchiseSaveCode(f) {
+    const payload = {
+        v: 1,
+        c: f.city,
+        n: f.name,
+        a: f.abbr,
+        p: f.primary,
+        s: f.secondary,
+        w: f.wins,
+        l: f.losses,
+        wk: f.week,
+        tp: f.tradePicks,
+        r: f.roster
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'RB27-' + btoa(bin);
+}
+
+
+function decodeFranchiseSaveCode(rawCode) {
+    const trimmed = (rawCode || '').trim();
+    if (!trimmed.startsWith('RB27-')) return null;
+    const b64 = trimmed.slice(5);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    const data = JSON.parse(json);
+    if (!data || data.v !== 1 || !data.c || !data.n || !Array.isArray(data.r) || data.r.length === 0) return null;
+    return {
+        city: String(data.c),
+        name: String(data.n),
+        abbr: String(data.a || 'COL').toUpperCase(),
+        primary: String(data.p || '#0284c7'),
+        secondary: String(data.s || '#facc15'),
+        wins: Number(data.w) || 0,
+        losses: Number(data.l) || 0,
+        week: Number(data.wk) || 0,
+        tradePicks: Number.isFinite(Number(data.tp)) ? Number(data.tp) : 3,
+        roster: data.r
+    };
+}
+
+
+function persistFranchiseProgress() {
+    if (!state.franchise) return;
+    const code = encodeFranchiseSaveCode(state.franchise);
+    state.franchise.saveCode = code;
+    try {
+        localStorage.setItem('rb27_franchise_code', code);
+    } catch (e) {}
+    const disp = document.getElementById('franActiveCodeDisplay');
+    if (disp) disp.textContent = code;
+}
+
+
+function openFranchiseCodeWarning(code) {
+    const modal = document.getElementById('franCodeWarningModal');
+    const codeEl = document.getElementById('franModalCodeText');
+    const btn = document.getElementById('franWarningContinueBtn');
+    const copyBtn = document.getElementById('franModalCopyBtn');
+    if (!modal || !codeEl || !btn) return;
+
+
+    codeEl.textContent = code;
+    if (copyBtn) copyBtn.textContent = '📋 COPY CODE TO CLIPBOARD';
+    modal.classList.remove('hidden');
+
+
+    if (franWarningTimerId) clearInterval(franWarningTimerId);
+    let secsLeft = 5;
+    btn.disabled = true;
+    btn.className = 'btn-retro w-full bg-slate-700 text-slate-400 cursor-not-allowed font-black text-xs py-3.5 rounded-xl uppercase';
+    btn.textContent = `PLEASE WAIT ${secsLeft}s...`;
+
+
+    franWarningTimerId = setInterval(() => {
+        secsLeft--;
+        if (secsLeft > 0) {
+            btn.textContent = `PLEASE WAIT ${secsLeft}s...`;
+        } else {
+            clearInterval(franWarningTimerId);
+            franWarningTimerId = null;
+            btn.disabled = false;
+            btn.className = 'btn-retro w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-3.5 rounded-xl uppercase cursor-pointer';
+            btn.textContent = 'I SAVED MY CODE — CONTINUE ▶';
+        }
+    }, 1000);
+}
+
+
+function copyModalFranchiseCode() {
+    const code = document.getElementById('franModalCodeText').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    const copyBtn = document.getElementById('franModalCopyBtn');
+    if (copyBtn) copyBtn.textContent = '✅ COPIED!';
+}
+
+
+function copyActiveFranchiseCode() {
+    if (!state.franchise) return;
+    persistFranchiseProgress();
+    if (navigator.clipboard) navigator.clipboard.writeText(state.franchise.saveCode).catch(() => {});
+    showBanner('FRANCHISE CODE COPIED!', 'KEEP THIS CODE SAFE TO LOAD YOUR SAVE ANYTIME', 1.8, '#facc15');
+}
+
+
+function dismissFranchiseCodeWarning() {
+    const btn = document.getElementById('franWarningContinueBtn');
+    if (btn && btn.disabled) return;
+    document.getElementById('franCodeWarningModal').classList.add('hidden');
+}
+
+
+function switchFranchisePrompt() {
+    document.getElementById('franActivePanel').classList.add('hidden');
+    document.getElementById('franCreatePanel').classList.remove('hidden');
+    const err = document.getElementById('franLoadError');
+    if (err) err.classList.add('hidden');
+}
+
+
+function loadFranchiseFromCode() {
+    const input = document.getElementById('franLoadCodeInput');
+    const err = document.getElementById('franLoadError');
+    try {
+        const loaded = decodeFranchiseSaveCode(input.value);
+        if (!loaded) throw new Error('Invalid code');
+        if (err) err.classList.add('hidden');
+
+
+        TEAMS.CUSTOM = {
+            city: loaded.city,
+            name: loaded.name,
+            primary: loaded.primary,
+            secondary: loaded.secondary,
+            helmet: loaded.primary,
+            pants: '#ffffff',
+            ovr: 82,
+            roster: loaded.roster
+        };
+
+
+        state.franchise = loaded;
+        state.homeCode = 'CUSTOM';
+        persistFranchiseProgress();
+        sfx.touchdown();
+        renderFranchiseHub();
+        showBanner('FRANCHISE LOADED!', `${loaded.city.toUpperCase()} ${loaded.name.toUpperCase()} (${loaded.wins}-${loaded.losses})`, 2.0, '#4ade80');
+    } catch (e) {
+        if (err) {
+            err.textContent = 'INVALID FRANCHISE CODE — CHECK YOUR CODE AND TRY AGAIN.';
+            err.classList.remove('hidden');
+        }
+        sfx.tackle();
+    }
+}
 
 
 function openFranchiseHub() {
@@ -1678,6 +1892,11 @@ function openFranchiseHub() {
     if (!state.franchise) {
         document.getElementById('franCreatePanel').classList.remove('hidden');
         document.getElementById('franActivePanel').classList.add('hidden');
+        try {
+            const saved = localStorage.getItem('rb27_franchise_code');
+            const inp = document.getElementById('franLoadCodeInput');
+            if (saved && inp && !inp.value) inp.value = saved;
+        } catch (e) {}
     } else {
         renderFranchiseHub();
     }
@@ -1708,14 +1927,17 @@ function createCustomFranchise() {
         roster: baseRoster
     };
     state.homeCode = 'CUSTOM';
+    persistFranchiseProgress();
     sfx.touchdown();
     renderFranchiseHub();
+    openFranchiseCodeWarning(state.franchise.saveCode);
 }
 
 
 function renderFranchiseHub() {
     const f = state.franchise;
     if (!f) return;
+    persistFranchiseProgress();
     document.getElementById('franCreatePanel').classList.add('hidden');
     document.getElementById('franActivePanel').classList.remove('hidden');
 
@@ -1730,11 +1952,11 @@ function renderFranchiseHub() {
 
 
     document.getElementById('franHeaderTitle').textContent = `${f.city.toUpperCase()} ${f.name.toUpperCase()}`;
-    document.getElementById('franRecordBadge').textContent = `RECORD: {f.losses} | ${isSuperBowl ? 'SUPER BOWL LXII' : `WEEK ${f.week + 1}`}`;
+    document.getElementById('franRecordBadge').textContent = `RECORD: ${f.wins}-${f.losses} | ${isSuperBowl ? 'SUPER BOWL LXII' : `WEEK ${f.week + 1}`}`;
     document.getElementById('franTeamOvrBadge').textContent = `${avgOvr} OVR`;
     document.getElementById('franTradeCredits').textContent = `TRADE PICKS: ${f.tradePicks}`;
     document.getElementById('franStageLabel').textContent = isSuperBowl ? '🏆 CHAMPIONSHIP FINALE — SUPER BOWL LXII' : `WEEK ${f.week + 1} REGULAR SEASON`;
-    document.getElementById('franNextOpponent').textContent = `VS ${opp.city.toUpperCase()} {opp.ovr} OVR)`;
+    document.getElementById('franNextOpponent').textContent = `VS ${opp.city.toUpperCase()} ${opp.name.toUpperCase()} (${opp.ovr} OVR)`;
 
 
     document.getElementById('franRosterList').innerHTML = f.roster.map(p => `
@@ -1764,7 +1986,7 @@ function populateTradePlayers() {
     const pSel = document.getElementById('tradePlayerSelect');
     pSel.innerHTML = '';
     TEAMS[code].roster.forEach((p, idx) => {
-        pSel.add(new Option(`${p.role}: {p.ovr} OVR)`, idx));
+        pSel.add(new Option(`${p.role}: ${p.name} (${p.ovr} OVR)`, idx));
     });
 }
 
@@ -1789,6 +2011,7 @@ function executeFranchiseTrade() {
         f.roster[0] = incoming;
     }
     f.tradePicks--;
+    persistFranchiseProgress();
     sfx.touchdown();
     renderFranchiseHub();
 }
@@ -2426,7 +2649,7 @@ function endPlay(spotX, reason, turnover = false, td = false, incomplete = false
             if (state.carrier) state.carrier.celebrating = true;
             showBanner(`PRACTICE TOUCHDOWN! (+${gained} YDS)`, `REPS: ${state.practiceStats.reps} | TOTAL YDS: ${state.practiceStats.yds}`, 2.1, '#4ade80');
         } else {
-            showBanner(`{gained >= 0 ? '+' : ''}{state.practiceStats.reps}`, 1.9, '#38bdf8');
+            showBanner(`${gained >= 0 ? '+' : ''}${gained} YDS (${reason})`, `PRACTICE REP #${state.practiceStats.reps}`, 1.9, '#38bdf8');
         }
         updateHUD();
         setTimeout(() => setupPlay(), 2000);
@@ -2469,7 +2692,7 @@ function endPlay(spotX, reason, turnover = false, td = false, incomplete = false
             updateHUD();
             setTimeout(() => simOpponentDrive(), 2300);
         } else {
-            showBanner(`{gained >= 0 ? '+' : ''}{ordinal(state.down).toUpperCase()} & ${state.toGo}`, 2.1, '#facc15');
+            showBanner(`${gained >= 0 ? '+' : ''}${gained} YDS (${reason})`, `${ordinal(state.down).toUpperCase()} & ${state.toGo}`, 2.1, '#facc15');
             updateHUD();
             if (state.down === 4) {
                 setTimeout(() => openFourthDownModal(), 2200);
@@ -2824,7 +3047,7 @@ function update(dt) {
         if (state.catchMeter.active) {
             updateCatchMeterZones();
             if (state.catchMeter.holding && !state.catchMeter.locked) {
-                state.catchMeter.progress = Math.min(1, state.catchMeter.progress + state.catchMeter.speed * dt);
+                state.catchMeter.progress = Math.min(1, state.catchMeter.progress + dt * state.catchMeter.speed);
                 if (state.catchMeter.progress >= 1) {
                     state.catchMeter.holding = false;
                     state.catchMeter.locked = true;
@@ -2834,6 +3057,7 @@ function update(dt) {
         }
 
 
+        // Ball arrives at target
         if (state.ball.t >= 1) {
             resolvePassArrival();
             return;
@@ -2841,117 +3065,198 @@ function update(dt) {
     }
 
 
-    // 3. RUN AFTER CATCH / SCRAMBLE / HANDOFF (NO AUTO-RUN + ACTIVE TACKLE & TD RUN-IN)
+    // 3. OFFENSIVE LINE PASS BLOCKING & RUN BLOCKING
+    if (['DROPBACK', 'BALL_IN_AIR', 'RUN_AFTER_CATCH'].includes(state.phase)) {
+        state.offense.forEach(ol => {
+            if (!ol.blocker) return;
+            // Find nearest unblocked defender
+            let targetDef = null;
+            let bestDist = 4.5;
+            state.defense.forEach(d => {
+                if (d.downed || d.stunned > 0) return;
+                const dist = Math.hypot(d.x - ol.x, d.y - ol.y);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    targetDef = d;
+                }
+            });
+
+
+            if (targetDef) {
+                const dx = targetDef.x - ol.x;
+                const dy = targetDef.y - ol.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0.65) {
+                    ol.x += (dx / dist) * 4.2 * dt;
+                    ol.y += (dy / dist) * 4.2 * dt;
+                    ol.anim += dt * 10;
+                } else {
+                    ol.engaged = true;
+                    // Push defender back slightly on run plays
+                    if (state.phase === 'RUN_AFTER_CATCH') {
+                        targetDef.x -= 1.6 * dt;
+                        ol.x -= 1.6 * dt;
+                    }
+                }
+            }
+        });
+    }
+
+
+    // 4. DEFENSIVE PASS RUSH, COVERAGE & RUN PURSUIT
+    if (['DROPBACK', 'BALL_IN_AIR', 'RUN_AFTER_CATCH'].includes(state.phase)) {
+        state.defense.forEach(d => {
+            if (d.downed) {
+                d.downTimer = Math.max(0, d.downTimer - dt);
+                if (d.downTimer === 0) {
+                    d.getUpProgress = Math.min(1, (d.getUpProgress || 0) + dt * 2.2);
+                    if (d.getUpProgress >= 1) {
+                        d.downed = false;
+                        d.getUpProgress = 0;
+                    }
+                }
+                return;
+            }
+            if (d.stunned > 0) {
+                d.stunned = Math.max(0, d.stunned - dt);
+                return;
+            }
+            if (d.diveTackleTimer > 0) {
+                d.x += (d.diveVx || 0) * dt;
+                d.y += (d.diveVy || 0) * dt;
+                if (d.diveTackleTimer <= dt) {
+                    d.downed = true;
+                    d.downTimer = 0.65;
+                    d.getUpProgress = 0;
+                    spawnImpactParticles(d.x, d.y, '#84cc16', 7, 2.8);
+                }
+                return;
+            }
+            if (d.wrapTackleTimer > 0) {
+                d.x += (d.diveVx || 0) * 0.45 * dt;
+                d.y += (d.diveVy || 0) * 0.45 * dt;
+                if (d.wrapTackleTimer <= dt) {
+                    d.downed = true;
+                    d.downTimer = 0.55;
+                    d.getUpProgress = 0;
+                    spawnImpactParticles(d.x, d.y, '#a3e635', 6, 2.5);
+                }
+                return;
+            }
+
+
+            // Check if engaged with an offensive blocker
+            let engagedBlocker = null;
+            state.offense.forEach(ol => {
+                if (!ol.blocker) return;
+                if (Math.hypot(ol.x - d.x, ol.y - d.y) < 0.85) engagedBlocker = ol;
+            });
+
+
+            // A. Ball carrier active (RAC, QB Scramble, or RB Handoff) -> All defenders pursue!
+            if (state.phase === 'RUN_AFTER_CATCH' && state.carrier) {
+                const c = state.carrier;
+                const dx = c.x - d.x;
+                const dy = c.y - d.y;
+                const dist = Math.hypot(dx, dy);
+                const pursueSpd = (5.8 + ((d.attrs.spd || 82) - 75) * 0.14) * diff.defSpd * (engagedBlocker ? 0.35 : 1.0);
+                if (dist > 0.1) {
+                    d.vx = (dx / dist) * pursueSpd;
+                    d.vy = (dy / dist) * pursueSpd;
+                    d.x += d.vx * dt;
+                    d.y += d.vy * dt;
+                    d.anim += dt * 13;
+                }
+
+
+                // Realistic Tackle Attempt: Dive Tackle, Wrap-Up Tackle, or Big Hit!
+                if (!c.diving && (!c.ragdoll || !c.ragdoll.active) && !state.activeTackle && !state.tdRunIn && dist > 1.15 && dist < 2.25 && Math.abs(dx) < 1.9 && Math.random() < dt * 2.2) {
+                    const isBigHitter = (d.attrs.ihp || d.attrs.tak || 82) >= 88;
+                    if (isBigHitter && dist < 1.85) {
+                        d.wrapTackleTimer = 0.34;
+                    } else {
+                        d.diveTackleTimer = 0.42;
+                    }
+                    d.diveVx = (dx / dist) * (pursueSpd * 1.48);
+                    d.diveVy = (dy / dist) * (pursueSpd * 1.48);
+                }
+
+
+                // Check tackle / skill move collision
+                const reachRadius = d.diveTackleTimer > 0 ? 0.85 : (d.wrapTackleTimer > 0 ? 0.80 : 0.72);
+                if (!state.activeTackle && !state.tdRunIn && dist < reachRadius) {
+                    handleBallCarrierContact(c, d);
+                }
+                return;
+            }
+
+
+            // B. During BALL_IN_AIR, non-pursuing defenders hold zone instead of swarming ball
+            if (state.phase === 'BALL_IN_AIR' && d !== state.ball.pursuingDefender && !d.isRusher) {
+                d.anim += dt * 6;
+                return;
+            }
+
+
+            // C. Pass Rushers chase QB
+            if (d.isRusher && state.phase === 'DROPBACK') {
+                const dx = qb.x - d.x;
+                const dy = qb.y - d.y;
+                const dist = Math.hypot(dx, dy);
+                const pmv = (d.attrs.pmv || 82) / 85;
+                const rushSpd = (4.6 + ((d.attrs.spd || 80) - 72) * 0.12) * diff.rushSpd * pmv * (engagedBlocker ? 0.28 : 1.0);
+                if (dist > 0.1) {
+                    d.vx = (dx / dist) * rushSpd;
+                    d.vy = (dy / dist) * rushSpd;
+                    d.x += d.vx * dt;
+                    d.y += d.vy * dt;
+                    d.anim += dt * 12;
+                }
+                if (dist < 0.78 && !state.activeTackle) {
+                    state.stats.sacks++;
+                    startActiveTackle(qb, d, 'BIG_HIT', true);
+                }
+                return;
+            }
+
+
+            // D. Man / Zone Coverage Defenders shadow assigned receiver
+            if (d.coverRole && state.phase === 'DROPBACK') {
+                const wr = state.offense.find(o => o.role === d.coverRole);
+                if (wr) {
+                    const tx = wr.x - 1.4;
+                    const ty = wr.y;
+                    const dx = tx - d.x;
+                    const dy = ty - d.y;
+                    const dist = Math.hypot(dx, dy);
+                    const covSpd = (5.9 + ((d.attrs.spd || 85) - 75) * 0.16) * diff.defSpd;
+                    if (dist > 0.2) {
+                        d.vx = (dx / dist) * covSpd;
+                        d.vy = (dy / dist) * covSpd;
+                        d.x += d.vx * dt;
+                        d.y += d.vy * dt;
+                        d.anim += dt * 12;
+                    }
+                }
+            }
+        });
+    }
+
+
+    // 5. RUN AFTER CATCH (USER-CONTROLLED BALL CARRIER)
     if (state.phase === 'RUN_AFTER_CATCH' && state.carrier) {
         const c = state.carrier;
-        if (c.moveTimer > 0) c.moveTimer = Math.max(0, c.moveTimer - dt);
 
 
-        // 3A. End Zone Touchdown Run-In & Sideline Cameraman Celebration
-        if (state.tdRunIn) {
-            const tdInfo = state.tdRunIn;
-            if (!tdInfo.arrived) {
-                const dx = tdInfo.targetX - c.x;
-                const dy = tdInfo.targetY - c.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 0.35) {
-                    c.vx = (dx / dist) * 7.8;
-                    c.vy = (dy / dist) * 7.8;
-                    c.x += c.vx * dt;
-                    c.y += c.vy * dt;
-                    c.anim += dt * 16;
-                } else {
-                    tdInfo.arrived = true;
-                    c.vx = 0;
-                    c.vy = 0;
-                    c.celebrating = true;
-                    spawnImpactParticles(c.x, c.y, '#facc15', 16, 5.2);
-                }
-            } else {
-                tdInfo.celebTimer += dt;
-                if (tdInfo.celebTimer >= 1.55) {
-                    endPlay(FIELD.OPP_EZ, 'TOUCHDOWN!', false, true);
-                    return;
-                }
-            }
-
-
-            // Update sideline cameraman sprinting & camera flashes
-            if (state.cameraman && state.cameraman.active) {
-                const cam = state.cameraman;
-                cam.x += (cam.targetX - cam.x) * Math.min(1, dt * 5.0);
-                cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 5.0);
-                cam.flashTimer += dt;
-            }
-
-
-            state.ball.x = c.x;
-            state.ball.y = c.y;
-            state.ball.z = 1.2;
-            return;
-        }
-
-
-        // 3B. Active Multi-Frame Physical Tackle Bring-Down Animation (Before Whistle)
-        if (state.activeTackle) {
-            const tk = state.activeTackle;
-            tk.timer += dt;
-            const prog = Math.min(1, tk.timer / tk.duration);
-            const ease = 1 - Math.pow(1 - prog, 2);
-
-
-            c.x = tk.startCX + (tk.endCX - tk.startCX) * ease;
-            c.y = tk.startCY + (tk.endCY - tk.startCY) * ease;
-            c.tackleFallProgress = prog;
-
-
-            const d = tk.defender;
-            if (tk.type === 'MISSILE_DIVE' || tk.type === 'BIG_HIT') {
-                d.x = tk.startDX + (c.x - tk.startDX) * ease;
-                d.y = tk.startDY + (c.y - tk.startDY) * ease;
-                d.diveTackleTimer = Math.max(0.05, 0.55 * (1 - prog * 0.7));
-            } else {
-                d.x = c.x - 0.35;
-                d.y = c.y;
-                d.wrapTackleTimer = Math.max(0.05, 0.55 * (1 - prog * 0.7));
-            }
-
-
-            state.ball.x = c.x;
-            state.ball.y = c.y;
-            state.ball.z = Math.max(0.25, 1.2 * (1 - prog));
-
-
-            if (prog >= 1) {
-                c.tackleFallProgress = 0;
-                const spotX = c.x;
-                const isSack = tk.isSack;
-                const hitLabel = tk.type === 'BIG_HIT' ? 'BIG HIT BY' : (tk.type === 'MISSILE_DIVE' ? 'DIVING TACKLE BY' : 'WRAPPED UP BY');
-                const defName = d.attrs.name.toUpperCase();
-                if (isSack) {
-                    state.stats.sacks++;
-                    endPlay(spotX, `${tk.type === 'BIG_HIT' ? 'CRUSHING SACK' : 'SACKED'} BY ${defName}!`);
-                } else {
-                    const yds = Math.round(state.los - spotX);
-                    if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                    else state.stats.passYds += yds;
-                    endPlay(spotX, `${hitLabel} ${defName}`);
-                }
-            }
-            return;
-        }
-
-
+        // Mid-air ragdoll wipeout from clipped hurdle
         if (c.ragdoll && c.ragdoll.active) {
             const rg = c.ragdoll;
-            rg.vz -= 18.5 * dt;
+            rg.vz -= 20 * dt;
             rg.z += rg.vz * dt;
             rg.angle += rg.spinVel * dt;
-            rg.limbPhase += dt * 18;
-            c.x += rg.vx * dt;
+            rg.limbPhase += dt * 22;
+            c.x = Math.max(FIELD.OPP_EZ + 0.2, Math.min(FIELD.OWN_EZ - 0.2, c.x + rg.vx * dt));
             c.y = Math.max(0.8, Math.min(42.2, c.y + rg.vy * dt));
-
-
             state.ball.x = c.x;
             state.ball.y = c.y;
             state.ball.z = Math.max(0.3, rg.z);
@@ -2959,282 +3264,248 @@ function update(dt) {
 
             if (rg.z <= 0) {
                 if (!rg.bounced) {
+                    rg.z = 0;
+                    rg.vz = 2.6;
+                    rg.vx *= 0.45;
+                    rg.vy *= 0.45;
+                    rg.spinVel *= 0.4;
                     rg.bounced = true;
-                    rg.z = 0.05;
-                    rg.vz = 2.4;
-                    rg.spinVel *= 0.45;
                     spawnImpactParticles(c.x, c.y, '#84cc16', 10, 3.8);
                 } else {
                     rg.active = false;
-                    const yds = Math.round(state.los - c.x);
-                    if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                    else state.stats.passYds += yds;
-                    endPlay(c.x, 'HURDLE CLIPPED — DOWN BY CONTACT');
-                    return;
+                    rg.z = 0;
+                    endPlay(c.x, 'HURDLE CLIPPED — WIPED OUT!', false, false);
                 }
             }
-        } else if (c.diving) {
-            c.diveTimer -= dt;
-            c.x -= 6.8 * dt;
-            state.ball.x = c.x - 0.4;
-            state.ball.y = c.y;
-            state.ball.z = Math.max(0.25, (c.diveTimer / 0.42) * 1.1);
+            return;
+        }
 
 
-            if (c.x <= FIELD.OPP_EZ) {
-                c.diving = false;
-                const yds = Math.max(0, Math.round(state.los - FIELD.OPP_EZ));
-                if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                else state.stats.passYds += yds;
-                startTouchdownRunIn(c);
-                return;
-            }
+        // Active tackle animation (Wrap-up drive, Missile Dive, or Big Hit!)
+        if (state.activeTackle) {
+            const tk = state.activeTackle;
+            tk.timer += dt;
+            const p = Math.min(1, tk.timer / tk.duration);
+            const ease = 1 - Math.pow(1 - p, 2);
 
 
-            if (c.diveTimer <= 0) {
-                c.diving = false;
-                state.ball.z = 0.25;
-                sfx.tackle();
-                const yds = Math.round(state.los - c.x);
-                if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                else state.stats.passYds += yds;
-                endPlay(c.x, 'RUNNER DOVE DOWN');
-                return;
-            }
-        } else if (c.diveCatchSequence) {
-            // 3C. Diving Catch Physical Sequence: Airborne Layout -> Hit Turf -> Get Up Animation -> Keep Running!
-            const seq = c.diveCatchSequence;
-            if (seq.stage === 'AIR') {
-                seq.timer -= dt;
-                c.catchAnimTimer = Math.max(0.01, seq.timer);
-                c.x = Math.max(FIELD.OPP_EZ - 1, c.x + seq.vx * dt);
-                c.y = Math.max(0.6, Math.min(42.4, c.y + seq.vy * dt));
-                state.ball.x = c.x - 0.45;
-                state.ball.y = c.y;
-                state.ball.z = Math.max(0.25, (seq.timer / seq.airDuration) * 1.15);
-
-
-                if (c.x <= FIELD.OPP_EZ) {
-                    c.diveCatchSequence = null;
-                    c.catchAnimTimer = 0;
-                    const yds = Math.max(0, Math.round(state.los - FIELD.OPP_EZ));
-                    state.stats.passYds += yds;
-                    startTouchdownRunIn(c);
-                    return;
-                }
-
-
-                if (seq.timer <= 0) {
-                    // Hit the ground smoothly (no teleporting up!)
-                    seq.stage = 'GROUND_AND_GETUP';
-                    c.catchAnimTimer = 0;
-                    c.downed = true;
-                    c.downTimer = 0.26;
-                    c.getUpProgress = 0;
-                    c.vx = 0;
-                    c.vy = 0;
-                    state.ball.x = c.x;
-                    state.ball.y = c.y;
-                    state.ball.z = 0.22;
-                    spawnImpactParticles(c.x, c.y, '#84cc16', 10, 3.6);
-                    showBanner('DIVING CATCH!', 'GETTING BACK UP — WATCH FOR DEFENDERS!', 0.9, '#38bdf8');
-                }
-            } else if (seq.stage === 'GROUND_AND_GETUP') {
-                c.vx = 0;
-                c.vy = 0;
-                state.ball.x = c.x;
-                state.ball.y = c.y;
-                if (c.downTimer > 0) {
-                    c.downTimer = Math.max(0, c.downTimer - dt);
-                    state.ball.z = 0.22;
-                } else {
-                    c.getUpProgress = Math.min(1, (c.getUpProgress || 0) + dt * 2.5);
-                    state.ball.z = 0.25 + c.getUpProgress * 0.95;
-                    if (c.getUpProgress >= 1) {
-                        // Fully stood back up without being touched -> keep running!
-                        c.downed = false;
-                        c.diveCatchSequence = null;
-                        state.ball.z = 1.2;
-                        showBanner('BACK ON HIS FEET!', 'KEEP RUNNING!', 0.8, '#4ade80');
-                    }
-                }
-            }
-        } else {
-            // 100% Manual Player-Controlled Movement (No Auto-Run!)
-            let moveX = 0;
-            let moveY = 0;
-            if (state.keys['KeyW'] || state.keys['ArrowUp']) moveY -= 1;
-            if (state.keys['KeyS'] || state.keys['ArrowDown']) moveY += 1;
-            if (state.keys['KeyD'] || state.keys['ArrowRight']) moveX += 1;
-            if (state.keys['KeyA'] || state.keys['ArrowLeft']) moveX -= 1;
-
-
-            if (moveX !== 0 || moveY !== 0) {
-                const len = Math.hypot(moveX, moveY);
-                const spdAttr = c.attrs.spd || 82;
-                const spinBurst = (c.moveTimer > 0 && c.moveType === 'SPIN') ? (1.1 + ((c.attrs.spm || c.attrs.elu || 84) - 75) * 0.05) : 0;
-                const truckBurst = (c.moveTimer > 0 && c.moveType === 'TRUCK') ? 0.85 : 0;
-                const baseSpd = 6.2 + (spdAttr - 70) * 0.20 + spinBurst + truckBurst;
-                c.vx = (moveX / len) * baseSpd;
-                c.vy = (moveY / len) * baseSpd;
-                c.x = Math.min(FIELD.OWN_EZ - 0.5, c.x + c.vx * dt);
-                c.y += c.vy * dt;
-                c.anim += dt * (11 + baseSpd * 0.55);
-            } else {
-                c.vx = 0;
-                c.vy = 0;
-            }
+            c.x = tk.startCX + (tk.endCX - tk.startCX) * ease;
+            c.y = tk.startCY + (tk.endCY - tk.startCY) * ease;
+            tk.defender.x = tk.startDX + (tk.endCX - tk.startDX) * ease + 0.25;
+            tk.defender.y = tk.startDY + (tk.endCY - tk.startDY) * ease;
 
 
             state.ball.x = c.x;
             state.ball.y = c.y;
-            state.ball.z = 1.2;
+            state.ball.z = 0.8 * (1 - ease);
 
 
-            if (c.x <= FIELD.OPP_EZ) {
-                const yds = Math.max(0, Math.round(state.los - FIELD.OPP_EZ));
-                if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                else state.stats.passYds += yds;
-                startTouchdownRunIn(c);
+            if (tk.timer >= tk.duration) {
+                const spot = tk.endCX;
+                const msg = tk.isSack
+                    ? `SACKED BY ${tk.defender.attrs.name.toUpperCase()}!`
+                    : (tk.type === 'BIG_HIT'
+                        ? `CRUSHED BY ${tk.defender.attrs.name.toUpperCase()}!`
+                        : `TACKLED BY ${tk.defender.attrs.name.toUpperCase()}`);
+                endPlay(spot, msg, false, false);
+            }
+            return;
+        }
+
+
+        // Touchdown run-in celebration sequence
+        if (state.tdRunIn) {
+            const tdInfo = state.tdRunIn;
+            const runSpd = 7.4 + ((c.attrs.spd || 86) - 70) * 0.16;
+            const dx = tdInfo.targetX - c.x;
+            const dy = tdInfo.targetY - c.y;
+            const dist = Math.hypot(dx, dy);
+
+
+            if (!tdInfo.arrived) {
+                if (dist > 0.35) {
+                    c.vx = (dx / dist) * runSpd;
+                    c.vy = (dy / dist) * runSpd;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    c.anim += dt * 16;
+                    state.ball.x = c.x;
+                    state.ball.y = c.y;
+                } else {
+                    tdInfo.arrived = true;
+                    tdInfo.celebTimer = 1.15;
+                    c.celebrating = true;
+                    c.vx = 0;
+                    c.vy = 0;
+                    state.cameraman.flashTimer = 0.45;
+                    spawnImpactParticles(c.x, c.y, '#facc15', 16, 4.5);
+                }
+            } else {
+                tdInfo.celebTimer -= dt;
+                if (state.cameraman.active) {
+                    state.cameraman.x += (state.cameraman.targetX - state.cameraman.x) * Math.min(1, dt * 6);
+                    state.cameraman.y += (state.cameraman.targetY - state.cameraman.y) * Math.min(1, dt * 6);
+                    if (state.cameraman.flashTimer > 0) state.cameraman.flashTimer = Math.max(0, state.cameraman.flashTimer - dt);
+                }
+                if (tdInfo.celebTimer <= 0) {
+                    endPlay(FIELD.OPP_EZ, 'TOUCHDOWN!', false, true);
+                }
+            }
+            return;
+        }
+
+
+        if (c.moveTimer > 0) c.moveTimer = Math.max(0, c.moveTimer - dt);
+
+
+        const spdStat = c.attrs.spd || 86;
+        const agiStat = c.attrs.agi || 86;
+        const eluStat = c.attrs.elu || 85;
+        const baseSpd = 6.2 + (spdStat - 70) * 0.18;
+        const turnResponsiveness = Math.min(1, dt * (11 + (agiStat - 75) * 0.35));
+
+
+        if (c.diving) {
+            c.diveTimer -= dt;
+            c.x -= (baseSpd * 1.28) * dt;
+            c.anim += dt * 18;
+            if (c.diveTimer <= 0) {
+                c.diving = false;
+                endPlay(c.x, 'DIVED FOR EXTRA YARDS', false, c.x <= FIELD.OPP_EZ);
                 return;
             }
+        } else {
+            let moveX = 0, moveY = 0;
+            if (state.keys['KeyW'] || state.keys['ArrowUp']) moveY -= 1;
+            if (state.keys['KeyS'] || state.keys['ArrowDown']) moveY += 1;
+            if (state.keys['KeyA'] || state.keys['ArrowLeft']) moveX -= 1;
+            if (state.keys['KeyD'] || state.keys['ArrowRight']) moveX += 1;
 
 
-            if (c.y <= 0.6 || c.y >= 42.4) {
-                const yds = Math.round(state.los - c.x);
-                if (c.role === 'QB' || c.role === 'RB') state.stats.rushYds += yds;
-                else state.stats.passYds += yds;
-                endPlay(c.x, 'OUT OF BOUNDS');
-                return;
-            }
+            // Auto-advance downfield when user isn't steering
+            if (moveX === 0 && moveY === 0) moveX = -1;
+
+
+            const len = Math.hypot(moveX, moveY);
+            const burst = c.moveTimer > 0 ? (1.12 + ((eluStat - 75) / 25) * 0.12) : 1.0;
+            const targetVx = (moveX / len) * baseSpd * burst;
+            const targetVy = (moveY / len) * baseSpd * burst;
+            c.vx += (targetVx - c.vx) * turnResponsiveness;
+            c.vy += (targetVy - c.vy) * turnResponsiveness;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.anim += dt * (12 + spdStat * 0.08);
+        }
+
+
+        state.ball.x = c.x;
+        state.ball.y = c.y;
+        state.ball.z = c.moveTimer > 0 && c.moveType === 'HURDLE' ? 2.4 : 0.8;
+
+
+        // Touchdown check -> run into end zone & celebrate for the cameraman!
+        if (c.x <= FIELD.OPP_EZ) {
+            startTouchdownRunIn(c);
+            return;
+        }
+        // Out of bounds check
+        if (c.y <= 0.3 || c.y >= 42.7) {
+            endPlay(c.x, 'RAN OUT OF BOUNDS', false, false);
+            return;
         }
     }
 
 
-    // 4. POST-PLAY SEQUENCE: HIT TURF -> GET UP ANIMATION -> TOSS BALL TO REF -> JOG TO HUDDLE
+    // 6. POST-PLAY REFEREE BALL SPOT & INCOMPLETE BOUNCE PHYSICS
     if (state.phase === 'PLAY_OVER') {
         state.postPlayTimer = (state.postPlayTimer || 0) + dt;
-        const allP = [...state.offense, ...state.defense];
 
 
-        // Update incomplete pass football bounce physics on the turf
+        // Bouncing loose football physics on incomplete passes
         if (state.ball.bouncing) {
-            state.ball.vz -= 19.5 * dt;
-            state.ball.x = Math.max(0.5, Math.min(119.5, state.ball.x + state.ball.vx * dt));
-            state.ball.y = Math.max(0.3, Math.min(42.7, state.ball.y + state.ball.vy * dt));
+            state.ball.vz -= 16 * dt;
+            state.ball.x += state.ball.vx * dt;
+            state.ball.y += state.ball.vy * dt;
             state.ball.z += state.ball.vz * dt;
-            state.ball.spinAngle += (state.ball.vx * 2.8 + (state.ball.bounces % 2 === 0 ? 7.5 : -7.5)) * dt;
+            state.ball.spinAngle += dt * (10 / (1 + state.ball.bounces));
 
 
-            if (state.ball.z <= 0.25) {
-                state.ball.z = 0.25;
-                state.ball.bounces++;
-                spawnImpactParticles(state.ball.x, state.ball.y, '#65a30d', Math.max(3, 8 - state.ball.bounces * 2), 2.8);
-
-
-                if (state.ball.bounces >= 4 || Math.abs(state.ball.vz) < 1.35) {
+            if (state.ball.z <= 0.18) {
+                state.ball.z = 0.18;
+                if (state.ball.bounces < 3 && Math.abs(state.ball.vz) > 0.85) {
+                    state.ball.vz = Math.abs(state.ball.vz) * 0.48;
+                    state.ball.vx *= 0.62;
+                    state.ball.vy *= 0.62;
+                    state.ball.bounces++;
+                    spawnImpactParticles(state.ball.x, state.ball.y, '#84cc16', 4, 2.0);
+                } else {
                     state.ball.bouncing = false;
+                    state.ball.vz = 0;
                     state.ball.vx = 0;
                     state.ball.vy = 0;
-                    state.ball.vz = 0;
-                    state.ball.spinAngle = (Math.random() - 0.5) * 0.45;
-                } else {
-                    // Oblong football tip deflection + restitution dampening
-                    state.ball.vz = Math.abs(state.ball.vz) * 0.56;
-                    state.ball.vx = state.ball.vx * 0.72 + (Math.random() - 0.5) * 1.4;
-                    state.ball.vy = state.ball.vy * 0.72 + (Math.random() - 0.5) * 1.6;
-                    sfx.juke();
                 }
             }
         }
 
 
-        allP.forEach(p => {
+        // Downed players get up off the turf
+        [...state.offense, ...state.defense].forEach(p => {
             if (p.downed) {
-                if (p.downTimer > 0) {
-                    p.downTimer = Math.max(0, p.downTimer - dt);
-                } else {
-                    p.getUpProgress = Math.min(1, (p.getUpProgress || 0) + dt * 2.2);
+                p.downTimer = Math.max(0, p.downTimer - dt);
+                if (p.downTimer === 0) {
+                    p.getUpProgress = Math.min(1, (p.getUpProgress || 0) + dt * 2.4);
                     if (p.getUpProgress >= 1) {
                         p.downed = false;
+                        p.getUpProgress = 0;
                     }
-                }
-            } else if (state.postPlayTimer > 1.15 && !p.celebrating) {
-                const isOff = state.offense.includes(p);
-                const huddleX = isOff ? Math.min(112, state.los + 6.5) : Math.max(12, state.los - 6.5);
-                const huddleY = 21.5;
-                const dx = huddleX - p.x;
-                const dy = huddleY - p.y;
-                const d = Math.hypot(dx, dy);
-                if (d > 1.8) {
-                    p.x += (dx / d) * 4.8 * dt;
-                    p.y += (dy / d) * 4.8 * dt;
-                    p.anim += dt * 11;
                 }
             }
         });
 
 
-        // Once carrier stands back up, toss the football to the referee
-        if (state.carrier && !state.carrier.downed && !state.ballTossedToRef && state.referee) {
-            state.ballTossedToRef = true;
-            state.ball.startX = state.carrier.x;
-            state.ball.startY = state.carrier.y;
-            state.ball.targetX = state.referee.x;
-            state.ball.targetY = state.referee.y;
-            state.ball.t = 0;
-        }
-
-
-        // On incomplete passes, referee waits until the ball stops bouncing before retrieving it
-        if (!state.carrier && !state.ball.bouncing && !state.ballTossedToRef && state.referee && state.postPlayTimer > 0.65) {
-            const dx = state.ball.x - state.referee.x;
-            const dy = state.ball.y - state.referee.y;
+        // Referee runs toward the downed ball carrier to spot the ball
+        if (state.referee && state.carrier && !state.carrier.celebrating) {
+            const targetX = state.carrier.x + 1.6;
+            const targetY = Math.max(3, Math.min(40, state.carrier.y - 1.4));
+            const dx = targetX - state.referee.x;
+            const dy = targetY - state.referee.y;
             const dist = Math.hypot(dx, dy);
-            if (dist > 0.8) {
-                state.referee.x += (dx / dist) * 5.8 * dt;
-                state.referee.y += (dy / dist) * 5.8 * dt;
-            } else {
-                state.referee.hasBall = true;
-                state.ball.z = 1.1;
+            if (dist > 0.4) {
+                state.referee.x += (dx / dist) * 5.2 * dt;
+                state.referee.y += (dy / dist) * 5.2 * dt;
+                state.referee.anim += dt * 13;
+            } else if (!state.ballTossedToRef && state.postPlayTimer > 0.7) {
+                state.ballTossedToRef = true;
+                state.tossStartX = state.carrier.x;
+                state.tossStartY = state.carrier.y;
+                state.tossT = 0;
+            }
+
+
+            if (state.ballTossedToRef && !state.referee.hasBall) {
+                state.tossT = Math.min(1, state.tossT + dt * 3.0);
+                state.ball.x = state.tossStartX + (state.referee.x - state.tossStartX) * state.tossT;
+                state.ball.y = state.tossStartY + (state.referee.y - state.tossStartY) * state.tossT;
+                state.ball.z = 0.7 + Math.sin(state.tossT * Math.PI) * 1.4;
+                if (state.tossT >= 1) {
+                    state.referee.hasBall = true;
+                }
             }
         }
-
-
-        if (state.ballTossedToRef && state.referee && !state.referee.hasBall) {
-            state.ball.t = Math.min(1, state.ball.t + dt * 2.8);
-            const t = state.ball.t;
-            state.ball.x = state.ball.startX + (state.ball.targetX - state.ball.startX) * t;
-            state.ball.y = state.ball.startY + (state.ball.targetY - state.ball.startY) * t;
-            state.ball.z = 1.2 + Math.sin(t * Math.PI) * 2.4;
-            if (t >= 1) {
-                state.referee.hasBall = true;
-                state.ball.z = 1.1;
-            }
-        }
-    }
-
-
-    // 5. BLOCKING & DEFENSIVE AI
-    if (['DROPBACK', 'BALL_IN_AIR', 'RUN_AFTER_CATCH'].includes(state.phase) && !state.activeTackle && !state.tdRunIn) {
-        updateDefenseAndBlocking(dt, diff);
     }
 }
 
 
 function resolvePassArrival() {
-    const bx = state.ball.targetX;
-    const by = state.ball.targetY;
     const wr = state.ball.targetReceiver;
     const db = state.ball.pursuingDefender;
-    const passDirX = bx - state.ball.startX;
-    const passDirY = by - state.ball.startY;
+    const bx = state.ball.targetX;
+    const by = state.ball.targetY;
 
 
-    // Out-of-bounds pass check -> bounces out of bounds with 0 yards gained
-    if (by <= 0.6 || by >= 42.4) {
-        startIncompleteBounce(bx, by, passDirX * 0.7, by <= 0.6 ? -2.2 : 2.2);
-        endPlay(state.los, 'INCOMPLETE (OUT OF BOUNDS)', false, false, true);
+    if (by < 0.3 || by > 42.7) {
+        startIncompleteBounce(bx, by, state.ball.targetX - state.ball.startX, state.ball.targetY - state.ball.startY);
+        endPlay(state.los, 'INCOMPLETE — OUT OF BOUNDS', false, false, true);
         return;
     }
 
@@ -3243,1572 +3514,839 @@ function resolvePassArrival() {
     const dbDist = db ? Math.hypot(db.x - bx, db.y - by) : 99;
 
 
-    // No receiver near the ball -> hits turf and bounces incomplete with 0 yards gained
-    if (wrDist > 2.6 && dbDist > 2.2) {
-        startIncompleteBounce(bx, by, passDirX, passDirY);
-        endPlay(state.los, 'INCOMPLETE PASS', false, false, true);
-        return;
-    }
-
-
-    // Determine catch probability from Contested Catch Meter (Green 100%, Yellow 25%, Red 0%)
-    let catchProb = 0;
-    if (state.catchMeter.result === 'GREEN') {
-        catchProb = 1.0;
-    } else if (state.catchMeter.result === 'YELLOW') {
-        catchProb = 0.25;
-    } else if (state.catchMeter.result === 'RED') {
-        catchProb = 0.0;
-    } else {
-        // Player never held/released meter: base contested odds
-        catchProb = dbDist < 1.3 ? 0.20 : 0.65;
-    }
-
-
-    // Interception check if defender is right on top of ball and receiver fails catch
-    if (dbDist < 1.35 && wrDist > 1.4 && catchProb < 0.5) {
+    // Defender interception check if DB beats WR to the spot and user failed meter
+    if (db && dbDist < 1.35 && dbDist + 0.55 < wrDist && state.catchMeter.result !== 'GREEN') {
         sfx.tackle();
-        endPlay(bx, `INTERCEPTED BY ${db.attrs.name.toUpperCase()}!`, true);
+        startIncompleteBounce(bx, by, -3, (Math.random() - 0.5) * 4);
+        endPlay(bx, `INTERCEPTED BY ${db.attrs.name.toUpperCase()}!`, true, false);
         return;
     }
 
 
-    if (wrDist <= 2.6 && Math.random() < catchProb) {
-        // CATCH SECURED!
+    if (!wr || wrDist > 3.6) {
+        startIncompleteBounce(bx, by, state.ball.targetX - state.ball.startX, state.ball.targetY - state.ball.startY);
+        endPlay(state.los, 'INCOMPLETE — NO RECEIVER NEARBY', false, false, true);
+        return;
+    }
+
+
+    // Calculate catch success from Catch Meter timing + Receiver CTH / CIT / SPC attributes
+    const cth = wr.attrs.cth || 85;
+    const cit = wr.attrs.cit || 84;
+    const spc = wr.attrs.spc || 84;
+    const contested = dbDist < 2.2;
+    let catchProb = (cth / 100) * 0.72 + (contested ? (cit / 100) * 0.18 : 0.22);
+
+
+    if (state.catchMeter.result === 'GREEN') {
+        catchProb = Math.min(0.99, catchProb + 0.35 + (spc - 80) * 0.004);
+    } else if (state.catchMeter.result === 'YELLOW') {
+        catchProb = Math.min(0.90, catchProb + 0.08);
+    } else if (state.catchMeter.result === 'RED') {
+        catchProb *= 0.42;
+    }
+
+
+    if (Math.random() <= catchProb) {
+        // COMPLETE CATCH!
         sfx.catchBall();
-        const isDivingCatch = (dbDist >= 1.65 && wrDist > 1.35);
-        wr.catchAnimType = dbDist < 1.65 ? 'JUMP' : (isDivingCatch ? 'DIVE' : (bx < state.ball.startX - 10 ? 'OVER_SHOULDER' : 'HANDS'));
-        wr.firstTackleShield = true; // First tackle after catch is broken off
-
-
-        if (isDivingCatch) {
-            // Start airborne diving catch from receiver's current position toward the ball without teleporting!
-            const diveDx = bx - wr.x;
-            const diveDy = by - wr.y;
-            const diveDist = Math.hypot(diveDx, diveDy) || 1;
-            const airDur = 0.36;
-            wr.catchAnimTimer = airDur;
-            wr.diveCatchSequence = {
-                stage: 'AIR',
-                timer: airDur,
-                airDuration: airDur,
-                vx: (diveDx / diveDist) * Math.max(4.8, diveDist / airDur),
-                vy: (diveDy / diveDist) * (diveDist / airDur)
-            };
-        } else {
-            wr.x = bx;
-            wr.y = by;
-            wr.catchAnimTimer = 0.72;
-        }
-
-
-        state.phase = 'RUN_AFTER_CATCH';
-        state.carrier = wr;
+        const isDivingCatch = wrDist > 1.75;
+        wr.x = bx;
+        wr.y = by;
+        wr.catchAnimTimer = isDivingCatch ? 0.65 : 0.45;
+        wr.diveCatchSequence = isDivingCatch;
         state.catchMeter.active = false;
-        showBanner(isDivingCatch ? 'LAYOUT DIVING CATCH!' : 'CAUGHT!', `${wr.attrs.name.toUpperCase()} — USE WASD / ARROWS TO RUN!`, 1.1, '#4ade80');
+        state.carrier = wr;
+        state.phase = 'RUN_AFTER_CATCH';
+
+
+        const badge = state.catchMeter.result === 'GREEN' ? 'PERFECT TIMING CATCH!' : 'COMPLETE PASS!';
+        showBanner(badge, `${wr.attrs.name.toUpperCase()} — USE WASD / HURDLE / SPIN!`, 1.4, '#4ade80');
         syncControlBars();
     } else {
-        // DROPPED / DEFLECTED INCOMPLETE -> Bounces off receiver/defender hands with 0 yards gained
-        const isDeflected = dbDist < 1.6;
-        const bounceDirX = isDeflected ? (bx - db.x) * 2.5 : passDirX * 0.65;
-        const bounceDirY = isDeflected ? (by - db.y) * 2.5 : passDirY * 0.65 + (Math.random() - 0.5) * 3.0;
-        startIncompleteBounce(bx, by, bounceDirX, bounceDirY);
-        const dropMsg = state.catchMeter.result === 'RED'
-            ? 'INCOMPLETE (MISSED METER)'
-            : (isDeflected ? `PASS DEFLECTED BY ${db.attrs.name.toUpperCase()}!` : 'INCOMPLETE PASS (DROPPED)');
-        endPlay(state.los, dropMsg, false, false, true);
+        sfx.tackle();
+        startIncompleteBounce(bx, by, state.ball.targetX - state.ball.startX, state.ball.targetY - state.ball.startY);
+        endPlay(state.los, contested ? `BROKEN UP BY ${db.attrs.name.toUpperCase()}!` : 'DROPPED PASS!', false, false, true);
     }
 }
 
 
-function updateDefenseAndBlocking(dt, diff) {
-    // Offensive Line + Downfield WR/TE Blocking (WRs/TEs ONLY block when running the ball or after a catch)
-    const isRunPlayOrYAC = (state.phase === 'RUN_AFTER_CATCH' && state.carrier !== null);
-
-
-    state.offense.forEach(o => {
-        const isDownfieldBlocker = (isRunPlayOrYAC && o !== state.carrier && !o.blocker);
-        if (!o.blocker && !isDownfieldBlocker) return;
-
-
-        let nearestDef = null;
-        let minD = isDownfieldBlocker ? 9.0 : 4.2;
-        state.defense.forEach(d => {
-            if (d.stunned > 0 || d.downed) return;
-            const dist = Math.hypot(d.x - o.x, d.y - o.y);
-            if (dist < minD) {
-                minD = dist;
-                nearestDef = d;
-            }
-        });
-
-
-        if (nearestDef) {
-            const dx = nearestDef.x - o.x;
-            const dy = nearestDef.y - o.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const spd = isDownfieldBlocker ? 7.4 : 4.2;
-            if (d > 0.9) {
-                o.vx = (dx / d) * spd;
-                o.vy = (dy / d) * spd;
-                o.x += o.vx * dt;
-                o.y += o.vy * dt;
-                o.anim += dt * 11;
-            } else {
-                // Active block engagement push
-                o.vx = 0;
-                o.vy = 0;
-                nearestDef.x -= 1.6 * dt;
-                nearestDef.blockedTimer = 0.25;
-            }
-        }
-    });
-
-
-    // Defense AI
-    state.defense.forEach(d => {
-        if (d.stunned > 0) {
-            d.stunned = Math.max(0, d.stunned - dt);
+function handleBallCarrierContact(carrier, defender) {
+    // 1. HURDLE: High JMP clears low dives; low JMP clips defender's helmet -> mid-air ragdoll wipeout!
+    if (carrier.moveTimer > 0 && carrier.moveType === 'HURDLE') {
+        const jmp = carrier.attrs.jmp || 82;
+        const clearChance = Math.max(0.28, Math.min(0.92, 0.42 + ((jmp - 75) / 25) * 0.45));
+        if (defender.diveTackleTimer > 0 || Math.random() < clearChance) {
+            defender.stunned = 0.85;
+            defender.downed = true;
+            defender.downTimer = 0.65;
+            defender.getUpProgress = 0;
+            spawnImpactParticles(defender.x, defender.y, '#84cc16', 8, 3.2);
+            showBanner(`CLEAN HURDLE (JMP ${jmp})!`, `LEAPED OVER ${defender.attrs.name.toUpperCase()}!`, 0.95, '#facc15');
+            return;
+        } else {
+            triggerHurdleRagdoll(carrier, defender);
             return;
         }
-        if (d.downed) return;
-        if (d.blockedTimer > 0) d.blockedTimer = Math.max(0, d.blockedTimer - dt);
-
-
-        let tx = d.x, ty = d.y;
-        let moveSpd = (7.2 + ((d.attrs.spd || 82) - 80) * 0.14) * diff.defSpd;
-        if (d.blockedTimer > 0) moveSpd *= 0.32;
-
-
-        if (state.phase === 'DROPBACK') {
-            if (d.isRusher) {
-                const qb = state.offense[0];
-                tx = qb.x;
-                ty = qb.y;
-                moveSpd *= diff.rushSpd * 0.78;
-            } else if (d.coverRole) {
-                const wr = state.offense.find(o => o.role === d.coverRole);
-                if (wr) {
-                    tx = wr.x - 1.4;
-                    ty = wr.y;
-                }
-            } else if (d.isSafety) {
-                tx = Math.min(d.x, state.los - 12);
-                ty = d.y + (state.offense[0].y - 21.5) * 0.25;
-            }
-        } else if (state.phase === 'BALL_IN_AIR') {
-            // Only the single closest defender tracks the thrown ball; others hold zone
-            if (d === state.ball.pursuingDefender) return;
-            tx = d.x - 0.5;
-            ty = d.y;
-            moveSpd *= 0.35;
-        } else if (state.phase === 'RUN_AFTER_CATCH' && state.carrier) {
-            // Every defender immediately recognizes a QB scramble or run and pursues!
-            tx = state.carrier.x;
-            ty = state.carrier.y;
-        }
-
-
-        const dx = tx - d.x;
-        const dy = ty - d.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.2) {
-            d.vx = (dx / dist) * moveSpd;
-            d.vy = (dy / dist) * moveSpd;
-            d.x += d.vx * dt;
-            d.y = Math.max(1.0, Math.min(42.0, d.y + d.vy * dt));
-            d.anim += dt * 13;
-        }
-
-
-        // Tackle check
-        if ((state.phase === 'DROPBACK' || state.phase === 'RUN_AFTER_CATCH') && state.carrier && !(state.carrier.ragdoll && state.carrier.ragdoll.active)) {
-            const c = state.carrier;
-            const tDist = Math.hypot(d.x - c.x, d.y - c.y);
-
-
-            // Launch predictive diving missile tackle when closing within 1.3 - 2.25 yds
-            if (tDist >= 1.30 && tDist < 2.25 && !d.diveTackleTimer && !c.diving && c.moveType !== 'HURDLE') {
-                const closeSpeed = Math.hypot(c.vx || 0, c.vy || 0);
-                if (closeSpeed > 4.5 && Math.random() < 0.08) {
-                    d.diveTackleTimer = 0.52;
-                    d.tackleType = 'MISSILE_DIVE';
-                    d.x += ((c.x - d.x) / tDist) * 0.45;
-                    d.y += ((c.y - d.y) / tDist) * 0.45;
-                }
-            }
-
-
-            if (tDist < 1.28) {
-                // If receiver is on the ground or getting up from a diving catch, touching them immediately downs them by contact!
-                if (c.diveCatchSequence && c.diveCatchSequence.stage === 'GROUND_AND_GETUP') {
-                    c.diveCatchSequence = null;
-                    c.downed = true;
-                    const yds = Math.round(state.los - c.x);
-                    state.stats.passYds += yds;
-                    sfx.tackle();
-                    spawnImpactParticles(c.x, c.y, '#facc15', 10, 3.8);
-                    endPlay(c.x, `TOUCHED DOWN BY ${d.attrs.name.toUpperCase()}`);
-                    return;
-                }
-
-
-                // Check Mid-Air Hurdle Success vs Failed Hurdle Ragdoll (Driven by JMP & AGI vs TAK)!
-                if (c.moveTimer > 0 && c.moveType === 'HURDLE' && !c.diving) {
-                    const dur = c.moveDuration || 0.55;
-                    const hurdleProg = 1 - c.moveTimer / dur;
-                    const atApex = hurdleProg >= 0.18 && hurdleProg <= 0.80;
-                    const jmpAttr = c.attrs.jmp || 80;
-                    const agiAttr = c.attrs.agi || 80;
-                    const jmpEdge = ((jmpAttr * 0.65 + agiAttr * 0.35) - d.attrs.tak) * 0.016;
-                    const clearOdds = atApex ? Math.max(0.25, Math.min(0.94, 0.52 + jmpEdge)) : 0.10;
-
-
-                    if (Math.random() < clearOdds) {
-                        d.diveTackleTimer = 0.55;
-                        d.tackleType = 'WHIFF_DIVE';
-                        d.stunned = 1.35;
-                        d.downed = true;
-                        sfx.juke();
-                        spawnImpactParticles(d.x, d.y, '#84cc16', 8, 3.2);
-                        showBanner(`CLEAN HURDLE (JMP {c.attrs.name.toUpperCase()} LEAPS OVER ${d.attrs.name.toUpperCase()}!`, 1.1, '#4ade80');
-                        return;
-                    } else {
-                        triggerHurdleRagdoll(c, d);
-                        return;
-                    }
-                }
-
-
-                if (c.firstTackleShield && !c.diving) {
-                    c.firstTackleShield = false;
-                    d.stunned = 1.45;
-                    d.downed = true;
-                    c.moveTimer = 0.45;
-                    c.moveType = 'STIFFARM';
-                    c.stumbleTimer = 0.42;
-                    sfx.juke();
-                    spawnImpactParticles(c.x, c.y, '#facc15', 10, 4.2);
-                    showBanner('FIRST TACKLE BROKEN!', `${c.attrs.name} SHEDS ${d.attrs.name}!`, 1.1, '#4ade80');
-                    return;
-                }
-
-
-                if (c.moveTimer > 0 && !c.diving) {
-                    let moveBonus = 0;
-                    let moveLabel = 'BROKEN TACKLE!';
-                    if (c.moveType === 'TRUCK') {
-                        const trk = c.attrs.trk || c.attrs.btk || 82;
-                        moveBonus = (trk - d.attrs.tak) * 0.018;
-                        moveLabel = `TRUCKED (TRK ${trk} vs TAK ${d.attrs.tak})!`;
-                    } else if (c.moveType === 'STIFFARM') {
-                        const sfa = c.attrs.sfa || c.attrs.btk || 82;
-                        moveBonus = (sfa - d.attrs.tak) * 0.018;
-                        moveLabel = `STIFF ARMED (SFA ${sfa} vs TAK ${d.attrs.tak})!`;
-                    } else if (c.moveType === 'SPIN') {
-                        const spm = c.attrs.spm || c.attrs.elu || 84;
-                        moveBonus = (spm - d.attrs.tak) * 0.019;
-                        moveLabel = `ANKLES BROKEN (SPM ${spm})!`;
-                    }
-                    const breakOdds = 0.50 + moveBonus;
-                    if (Math.random() < Math.max(0.22, Math.min(0.95, breakOdds))) {
-                        const powerPush = c.moveType === 'TRUCK' || c.moveType === 'STIFFARM';
-                        d.stunned = powerPush ? 1.65 : 1.35;
-                        d.downed = true;
-                        if (powerPush) {
-                            d.x -= 1.1; // Knock defender backward on high-strength truck/stiff-arm
-                        } else {
-                            d.diveTackleTimer = 0.45;
-                            d.tackleType = 'WHIFF_DIVE';
-                        }
-                        c.stumbleTimer = powerPush ? 0.35 : 0.12;
-                        c.moveTimer = 0;
-                        sfx.juke();
-                        spawnImpactParticles(d.x, d.y, '#4ade80', 12, 4.6);
-                        showBanner(moveLabel, `${c.attrs.name} BEATS ${d.attrs.name}!`, 1.0, '#4ade80');
-                        return;
-                    }
-                }
-
-
-                if (c.firstTackleShield && !c.diving) {
-                    c.firstTackleShield = false;
-                    d.stunned = 1.45;
-                    d.downed = true;
-                    c.moveTimer = 0.45;
-                    c.moveType = 'STIFFARM';
-                    c.stumbleTimer = 0.42;
-                    sfx.juke();
-                    spawnImpactParticles(c.x, c.y, '#facc15', 10, 4.2);
-                    showBanner('FIRST TACKLE BROKEN!', `${c.attrs.name} SHEDS ${d.attrs.name}!`, 1.1, '#4ade80');
-                    return;
-                }
-
-
-                if (c.moveTimer > 0 && !c.diving) {
-                    const moveBonus = c.moveType === 'TRUCK' ? (c.attrs.trk - d.attrs.tak) * 0.014 :
-                                      c.moveType === 'STIFFARM' ? (c.attrs.sfa - d.attrs.tak) * 0.014 :
-                                      ((c.attrs.btk + c.attrs.elu) * 0.5 - d.attrs.tak) * 0.012;
-                    const breakOdds = 0.52 + moveBonus;
-                    if (Math.random() < Math.max(0.32, Math.min(0.92, breakOdds))) {
-                        d.stunned = 1.35;
-                        d.downed = true;
-                        c.stumbleTimer = 0.40;
-                        c.moveTimer = 0;
-                        sfx.juke();
-                        spawnImpactParticles(d.x, d.y, '#4ade80', 12, 4.6);
-                        showBanner('BROKEN TACKLE!', `${c.attrs.name} TRUCKS ${d.attrs.name}!`, 1.0, '#4ade80');
-                        return;
-                    }
-                }
-
-
-                // Determine Tackle Animation Type: Big-Hit Boom, Diving Missile Tackle, or Wrap-Up Drive Tackle
-                const isBigHit = (d.attrs.tak >= 87 || d.attrs.ihp >= 86) && tDist < 0.98;
-                const isDivingHit = d.diveTackleTimer > 0 || (d.x > c.x + 0.35);
-                const tackleType = isBigHit ? 'BIG_HIT' : (isDivingHit ? 'MISSILE_DIVE' : 'WRAP_DRIVE');
-                startActiveTackle(c, d, tackleType, state.phase === 'DROPBACK');
-                return;
-            }
-        }
-    });
-}
-
-
-// ============================================================================
-// FIELD COORDINATES & CANVAS RENDERING
-// ============================================================================
-function yardToPxX(yardX) {
-    return (yardX - state.cameraX) * FIELD.PX_PER_YARD + canvas.width * 0.42;
-}
-
-
-function yardToPxY(yardY) {
-    return (yardY / 43) * (canvas.height - 36) + 18;
-}
-
-
-function pxToYardX(px) {
-    return (px - canvas.width * 0.42) / FIELD.PX_PER_YARD + state.cameraX;
-}
-
-
-function pxToYardY(py) {
-    return ((py - 18) / (canvas.height - 36)) * 43;
-}
-
-
-function draw() {
-    const home = TEAMS[state.homeCode];
-    const away = TEAMS[state.awayCode];
-    const ppy = FIELD.PX_PER_YARD;
-
-
-    ctx.save();
-    if (state.screenShake && state.screenShake.timer > 0) {
-        const mag = state.screenShake.intensity * (state.screenShake.timer / 0.28);
-        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
     }
 
 
-    // Turf background with alternating 5-yard mowing stripes
-    ctx.fillStyle = '#2d5a20';
+    // 2. 3D SPIN: High SPM / AGI whips past defender and leaves them spinning/stumbling!
+    if (carrier.moveTimer > 0 && carrier.moveType === 'SPIN') {
+        const spm = carrier.attrs.spm || carrier.attrs.elu || 85;
+        const tak = defender.attrs.tak || 82;
+        const spinChance = Math.max(0.32, Math.min(0.90, 0.54 + (spm - tak) * 0.016));
+        if (Math.random() < spinChance) {
+            defender.stunned = 0.85;
+            defender.stumbleTimer = 0.75;
+            carrier.moveTimer = 0;
+            spawnImpactParticles(carrier.x, carrier.y, '#38bdf8', 12, 4.4);
+            showBanner(`ANKLE BREAKER SPIN (SPM ${spm})!`, `LEFT ${defender.attrs.name.toUpperCase()} SPINNING!`, 1.0, '#38bdf8');
+            return;
+        }
+    }
+
+
+    // 3. TRUCK / STIFF ARM: TRK / SFA vs Defender TAK / IHP!
+    if (carrier.moveTimer > 0 && (carrier.moveType === 'TRUCK' || carrier.moveType === 'STIFFARM')) {
+        const powerStat = carrier.moveType === 'TRUCK'
+            ? (carrier.attrs.trk || carrier.attrs.btk || 84)
+            : (carrier.attrs.sfa || carrier.attrs.btk || 84);
+        const defTak = ((defender.attrs.tak || 84) + (defender.attrs.ihp || 82)) * 0.5;
+        const winChance = Math.max(0.28, Math.min(0.88, 0.54 + (powerStat - defTak) * 0.018));
+        if (Math.random() < winChance) {
+            defender.stunned = 0.95;
+            defender.downed = true;
+            defender.downTimer = 0.70;
+            defender.getUpProgress = 0;
+            carrier.moveTimer = 0;
+            triggerScreenShake(4.2, 0.16);
+            spawnImpactParticles(defender.x, defender.y, '#4ade80', 12, 4.5);
+            const label = carrier.moveType === 'TRUCK' ? `TRUCKED (TRK ${powerStat})` : `STIFF-ARMED (SFA ${powerStat})`;
+            showBanner(`${label} ${defender.attrs.name.toUpperCase()}!`, 'BROKEN TACKLE — KEEP RUNNING!', 1.05, '#4ade80');
+            return;
+        }
+    }
+
+
+    // 4. Passive Break Tackle (BTK) & Elusiveness (ELU) check on normal contact
+    const btk = ((carrier.attrs.btk || 80) + (carrier.attrs.elu || 80)) * 0.5;
+    const tak = defender.attrs.tak || 84;
+    const passiveBreakChance = Math.max(0.05, Math.min(0.32, 0.12 + (btk - tak) * 0.008));
+    if (Math.random() < passiveBreakChance) {
+        defender.stunned = 0.75;
+        defender.stumbleTimer = 0.65;
+        spawnImpactParticles(carrier.x, carrier.y, '#facc15', 8, 3.2);
+        showBanner(`BROKEN TACKLE (BTK ${Math.round(btk)})!`, `SHED ${defender.attrs.name.toUpperCase()}!`, 0.95, '#facc15');
+        return;
+    }
+
+
+    // 5. Realistic Tackle Type Selection: Missile Dive, Big Hit, or Wrap-Up Tackle!
+    const ihp = defender.attrs.ihp || defender.attrs.tak || 82;
+    let tackleType = 'WRAP';
+    if (defender.diveTackleTimer > 0) {
+        tackleType = 'MISSILE_DIVE';
+    } else if (ihp >= 88 && Math.random() < 0.55) {
+        tackleType = 'BIG_HIT';
+    }
+    startActiveTackle(carrier, defender, tackleType, false);
+}
+
+
+// ============================================================================
+// HIGH-CRAFT PIXEL ART RENDERING ENGINE
+// ============================================================================
+function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+
+function yardToScreen(yardX, yardY) {
+    const ppy = Math.max(12, canvas.height / 47);
+    const fieldTop = (canvas.height - 43 * ppy) / 2;
+    const sx = (yardX - state.cameraX) * ppy + canvas.width * 0.36;
+    const sy = fieldTop + yardY * ppy;
+    return { x: sx, y: sy, ppy };
+}
+
+
+function screenToYard(sx, sy) {
+    const ppy = Math.max(12, canvas.height / 47);
+    const fieldTop = (canvas.height - 43 * ppy) / 2;
+    const yardX = (sx - canvas.width * 0.36) / ppy + state.cameraX;
+    const yardY = (sy - fieldTop) / ppy;
+    return { x: yardX, y: yardY };
+}
+
+
+function drawField() {
+    const ppy = Math.max(12, canvas.height / 47);
+    const fieldTop = (canvas.height - 43 * ppy) / 2;
+    const fieldHeight = 43 * ppy;
+
+
+    // Stadium surround
+    ctx.fillStyle = '#062c1e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
 
-    for (let y = 10; y < 110; y += 5) {
-        const x1 = yardToPxX(y);
+    // Alternating 5-yard turf stripes
+    for (let yx = 0; yx < 120; yx += 5) {
+        const s1 = yardToScreen(yx, 0);
         const w = 5 * ppy;
-        ctx.fillStyle = ((y / 5) % 2 === 0) ? '#326324' : '#29531d';
-        ctx.fillRect(x1, 18, w, canvas.height - 36);
+        ctx.fillStyle = (yx / 5) % 2 === 0 ? '#15803d' : '#166534';
+        ctx.fillRect(s1.x, fieldTop, w + 1, fieldHeight);
     }
 
 
-    // End Zones
-    const oppEzX = yardToPxX(0);
-    ctx.fillStyle = away.primary;
-    ctx.fillRect(oppEzX, 18, 10 * ppy, canvas.height - 36);
+    // Opponent End Zone (Left, 0 to 10)
+    const oppEz = yardToScreen(0, 0);
+    ctx.fillStyle = TEAMS[state.awayCode].primary;
+    ctx.fillRect(oppEz.x, fieldTop, 10 * ppy, fieldHeight);
 
 
-    const ownEzX = yardToPxX(110);
-    ctx.fillStyle = home.primary;
-    ctx.fillRect(ownEzX, 18, 10 * ppy, canvas.height - 36);
+    // Home End Zone (Right, 110 to 120)
+    const ownEz = yardToScreen(110, 0);
+    ctx.fillStyle = TEAMS[state.homeCode].primary;
+    ctx.fillRect(ownEz.x, fieldTop, 10 * ppy, fieldHeight);
 
 
-    // End zone team text
+    // End Zone Team Names
     ctx.save();
-    ctx.fillStyle = away.secondary;
-    ctx.font = '900 28px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.font = `900 ${Math.round(ppy * 3.1)}px Inter, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.translate(oppEzX + 5 * ppy, canvas.height / 2);
+    ctx.textBaseline = 'middle';
+
+
+    ctx.save();
+    ctx.translate(oppEz.x + 5 * ppy, fieldTop + fieldHeight / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(away.name.toUpperCase(), 0, 10);
+    ctx.fillText(TEAMS[state.awayCode].name.toUpperCase(), 0, 0);
     ctx.restore();
 
 
     ctx.save();
-    ctx.fillStyle = home.secondary;
-    ctx.font = '900 28px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.translate(ownEzX + 5 * ppy, canvas.height / 2);
+    ctx.translate(ownEz.x + 5 * ppy, fieldTop + fieldHeight / 2);
     ctx.rotate(Math.PI / 2);
-    ctx.fillText(home.name.toUpperCase(), 0, 10);
+    ctx.fillText(TEAMS[state.homeCode].name.toUpperCase(), 0, 0);
+    ctx.restore();
     ctx.restore();
 
 
-    // Yard lines, numbers, and hash marks
+    // Yard lines & hash marks
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 2;
-    for (let y = 10; y <= 110; y += 5) {
-        const lx = yardToPxX(y);
+    for (let yx = 10; yx <= 110; yx += 5) {
+        const pt = yardToScreen(yx, 0);
         ctx.beginPath();
-        ctx.moveTo(lx, 18);
-        ctx.lineTo(lx, canvas.height - 18);
+        ctx.moveTo(pt.x, fieldTop);
+        ctx.lineTo(pt.x, fieldTop + fieldHeight);
         ctx.stroke();
 
 
-        if (y > 10 && y < 110 && y % 10 === 0) {
-            const dispNum = y <= 60 ? y - 10 : 110 - y;
-            ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.font = '900 18px Inter, sans-serif';
+        // Yard numbers every 10 yards
+        if (yx > 10 && yx < 110 && yx % 10 === 0) {
+            const num = yx <= 60 ? yx - 10 : 110 - yx;
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.font = `900 ${Math.round(ppy * 1.4)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
-            ctx.fillText(dispNum, lx, 44);
-            ctx.fillText(dispNum, lx, canvas.height - 26);
+            ctx.fillText(num, pt.x, fieldTop + 4.5 * ppy);
+            ctx.fillText(num, pt.x, fieldTop + fieldHeight - 3.5 * ppy);
         }
     }
 
 
-    // Sideline boundary border
+    // White sidelines
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(yardToPxX(0), 18, 120 * ppy, canvas.height - 36);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(oppEz.x, fieldTop, 120 * ppy, fieldHeight);
 
 
-    // Line of Scrimmage (Blue) & First Down Marker (Yellow)
-    const losPx = yardToPxX(state.los);
+    // Line of Scrimmage (Blue) & First Down Line (Yellow)
+    const losPt = yardToScreen(state.los, 0);
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(losPx, 18);
-    ctx.lineTo(losPx, canvas.height - 18);
+    ctx.moveTo(losPt.x, fieldTop);
+    ctx.lineTo(losPt.x, fieldTop + fieldHeight);
     ctx.stroke();
 
 
-    const fdPx = yardToPxX(state.firstDownLine);
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(fdPx, 18);
-    ctx.lineTo(fdPx, canvas.height - 18);
-    ctx.stroke();
+    if (state.firstDownLine > FIELD.OPP_EZ) {
+        const fdPt = yardToScreen(state.firstDownLine, 0);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fdPt.x, fieldTop);
+        ctx.lineTo(fdPt.x, fieldTop + fieldHeight);
+        ctx.stroke();
+    }
+}
 
 
-    // Pre-Snap Route Diagrams & Pass Aiming Reticle
-    if (state.phase === 'PRE_SNAP' && !PLAYS[state.playIdx].isRun) {
+function drawRoutesAndAim() {
+    if (state.phase === 'PRE_SNAP' || state.phase === 'DROPBACK') {
         state.offense.forEach(o => {
             if (!o.waypoints) return;
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([5, 4]);
+            const start = yardToScreen(o.x, o.y);
+            ctx.save();
+            ctx.strokeStyle = o.role === 'RB' && PLAYS[state.playIdx].isRun ? 'rgba(74, 222, 128, 0.7)' : 'rgba(250, 204, 21, 0.55)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 5]);
             ctx.beginPath();
-            ctx.moveTo(yardToPxX(o.x), yardToPxY(o.y));
-            o.waypoints.forEach(wp => ctx.lineTo(yardToPxX(wp.x), yardToPxY(wp.y)));
+            ctx.moveTo(start.x, start.y);
+            o.waypoints.forEach(wp => {
+                const pt = yardToScreen(wp.x, wp.y);
+                ctx.lineTo(pt.x, pt.y);
+            });
             ctx.stroke();
-            ctx.setLineDash([]);
+            ctx.restore();
         });
     }
 
 
+    // Passing target reticle during Dropback
     if (state.phase === 'DROPBACK') {
-        const ax = yardToPxX(state.mouseYardX);
-        const ay = yardToPxY(state.mouseYardY);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        const aim = yardToScreen(state.mouseYardX, state.mouseYardY);
+        const qb = state.offense[0];
+        const qbPt = yardToScreen(qb.x, qb.y);
+
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
         ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.arc(ax, ay, 14, 0, Math.PI * 2);
+        ctx.moveTo(qbPt.x, qbPt.y);
+        ctx.lineTo(aim.x, aim.y);
         ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(ax - 18, ay);
-        ctx.lineTo(ax + 18, ay);
-        ctx.moveTo(ax, ay - 18);
-        ctx.lineTo(ax, ay + 18);
-        ctx.stroke();
-    }
+        ctx.setLineDash([]);
 
 
-    // Sort all players + on-field referee + sideline cameraman by Y depth
-    const refObj = state.referee ? [{
-        isRef: true,
-        x: state.referee.x,
-        y: state.referee.y,
-        anim: 0,
-        team: { primary: '#ffffff', secondary: '#000000', helmet: '#ffffff', pants: '#000000' },
-        attrs: { name: 'REF', num: '', skin: '#e0ac69' }
-    }] : [];
-
-
-    const camObj = (state.cameraman && state.cameraman.active) ? [{
-        isCam: true,
-        x: state.cameraman.x,
-        y: state.cameraman.y,
-        flashTimer: state.cameraman.flashTimer,
-        anim: performance.now() * 0.015,
-        team: { primary: '#1e293b', secondary: '#facc15', helmet: '#0f172a', pants: '#334155' },
-        attrs: { name: 'CAM', num: '', skin: '#d4a373' }
-    }] : [];
-
-
-    const allPlayers = [...state.offense, ...state.defense, ...refObj, ...camObj].sort((a, b) => a.y - b.y);
-    allPlayers.forEach(p => drawPlayer(p));
-
-
-    // Render turf dust & impact particles
-    if (state.particles && state.particles.length > 0) {
-        state.particles.forEach(pt => {
-            const ptx = yardToPxX(pt.x);
-            const pty = yardToPxY(pt.y) - pt.z * 5;
-            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-            ctx.fillStyle = pt.color;
-            ctx.fillRect(ptx - pt.size * 0.5, pty - pt.size * 0.5, pt.size, pt.size);
-        });
-        ctx.globalAlpha = 1;
-    }
-
-
-    // Only draw separate ground/air ball when NOT held in a player's hands (no floating icon on carrier!)
-    if (!state.carrier && !(state.referee && state.referee.hasBall)) {
-        drawBall();
-    }
-
-
-    // Live Sideline Cameraman Broadcast PIP Overlay during Touchdown Celebration
-    if (state.tdRunIn && state.cameraman && state.cameraman.active) {
-        drawCameramanBroadcastPIP();
-    }
-
-
-    // Contested Catch Capsule Meter above Closest Receiver
-    if (state.phase === 'BALL_IN_AIR' && state.catchMeter.active && state.ball.targetReceiver) {
-        drawCatchMeter(state.ball.targetReceiver);
-    }
-
-
-    if (state.banner.timer > 0 && state.banner.text) {
-        drawBanner();
-    }
-
-
-    ctx.restore();
-}
-
-
-function drawCameramanBroadcastPIP() {
-    const pipW = 165;
-    const pipH = 92;
-    const px = canvas.width - pipW - 18;
-    const py = canvas.height - pipH - 18;
-    const home = TEAMS[state.homeCode];
-    const scorer = state.tdRunIn.carrier;
-
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(px, py, pipW, pipH, 10);
-    ctx.fill();
-    ctx.stroke();
-
-
-    // End zone turf mini-view inside PIP
-    ctx.fillStyle = home.primary;
-    ctx.fillRect(px + 6, py + 24, pipW - 12, pipH - 30);
-
-
-    // Live REC dot
-    if (Math.floor(performance.now() / 280) % 2 === 0) {
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(px + 14, py + 13, 4, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 9px Inter, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('SIDELINE CAM-1 LIVE', px + 22, py + 16);
-
-
-    // Zoomed-in celebrating scorer silhouette
-    const bounce = Math.abs(Math.sin(performance.now() * 0.012)) * 8;
-    const cx = px + pipW / 2;
-    const cy = py + 68 - bounce;
-    ctx.fillStyle = home.secondary;
-    ctx.fillRect(cx - 10, cy - 16, 20, 18);
-    ctx.fillStyle = home.helmet;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 22, 7, 0, Math.PI * 2);
-    ctx.fill();
-    // Raised celebration arms
-    ctx.strokeStyle = scorer.attrs.skin || '#e0ac69';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(cx - 10, cy - 12);
-    ctx.lineTo(cx - 18, cy - 26);
-    ctx.moveTo(cx + 10, cy - 12);
-    ctx.lineTo(cx + 18, cy - 26);
-    ctx.stroke();
-
-
-    ctx.restore();
-}
-
-
-function drawBall() {
-    const bx = yardToPxX(state.ball.x);
-    const groundY = yardToPxY(state.ball.y);
-    const by = groundY - state.ball.z * 6;
-
-
-    // Turf ground shadow when ball is airborne or bouncing
-    if (state.ball.z > 0.25) {
-        const shadowScale = Math.max(0.45, 1 - state.ball.z / 8);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(bx, groundY + 4, 6.5 * shadowScale, 3.2 * shadowScale, 0, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-
-    ctx.save();
-    ctx.translate(bx, by);
-    ctx.rotate(state.ball.spinAngle || 0);
-    ctx.fillStyle = '#78350f';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 7, 4.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-
-    // White football laces
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-2.5, -1.5);
-    ctx.lineTo(2.5, -1.5);
-    ctx.stroke();
-    ctx.restore();
-}
-
-
-// ============================================================================
-// PIXEL BOWL '24 DETAILED SPRITE & POSE RENDERER
-// ============================================================================
-function drawPlayer(p) {
-    const px = yardToPxX(p.x);
-    const py = yardToPxY(p.y);
-    const isCarrier = (state.carrier && state.carrier === p) || (p.isRef && state.referee && state.referee.hasBall);
-    const isTD = p.celebrating;
-    const speedMag = Math.hypot(p.vx || 0, p.vy || 0);
-    const isMoving = speedMag > 0.8;
-
-
-    const jersey = p.team.primary;
-    const trim = p.team.secondary;
-    const helmet = p.team.helmet;
-    const pants = p.team.pants;
-    const skin = p.attrs.skin || '#e0ac69';
-
-
-    let pose = 'IDLE';
-    if (p.isCam) pose = 'CAMERAMAN';
-    else if (p.isRef) pose = 'REFEREE';
-    else if (isTD) pose = (Math.floor(performance.now() / 450) % 2 === 0) ? 'TD_SPIKE' : 'CELEBRATE';
-    else if (p.ragdoll && p.ragdoll.active) pose = 'RAGDOLL';
-    else if (p.tackleFallProgress > 0) pose = 'BEING_TACKLED';
-    else if (p.diving) pose = 'DIVE_CATCH';
-    else if (p.downed) {
-        if ((p.downTimer || 0) > 0) pose = 'DOWNED';
-        else if ((p.getUpProgress || 0) < 0.55) pose = 'KNEEL_UP';
-        else pose = 'STAND_UP';
-    }
-    else if (state.phase === 'PRE_SNAP' && p.blocker) pose = 'PRE_SNAP_CENTER';
-    else if (p.throwAnimTimer > 0) pose = 'QB_THROW';
-    else if (p.handoffTimer > 0) pose = 'QB_HANDOFF';
-    else if (p.catchAnimTimer > 0 && p.catchAnimType === 'JUMP') pose = 'JUMP_CATCH';
-    else if (p.catchAnimTimer > 0 && p.catchAnimType === 'DIVE') pose = 'DIVE_CATCH';
-    else if (p.catchAnimTimer > 0 && p.catchAnimType === 'OVER_SHOULDER') pose = 'OVER_SHOULDER_CATCH';
-    else if (p.catchAnimTimer > 0 && p.catchAnimType === 'HANDS') pose = 'RECEIVING';
-    else if (p.wrapTackleTimer > 0) pose = 'WRAP_TACKLE';
-    else if (p.diveTackleTimer > 0) pose = 'DIVE_TACKLE';
-    else if (p.stumbleTimer > 0) pose = 'STUMBLE';
-    else if (p.moveTimer > 0 && p.moveType === 'HURDLE') pose = 'HURDLE';
-    else if (p.moveTimer > 0 && p.moveType === 'STIFFARM') pose = 'STIFF_ARM';
-    else if (p.moveTimer > 0 && p.moveType === 'TRUCK') pose = 'TRUCK';
-    else if (p.moveTimer > 0 && p.moveType === 'SPIN') pose = 'SPIN';
-    else if (state.phase === 'DROPBACK' && p.role === 'QB') pose = 'BACKPEDAL';
-    else if (isMoving) pose = speedMag > 7.8 ? 'SPRINT' : 'RUN';
-
-
-    let jumpLift = 0;
-    if (pose === 'RAGDOLL' && p.ragdoll) {
-        jumpLift = p.ragdoll.z * 11.5;
-    } else if (pose === 'HURDLE') {
-        const dur = p.moveDuration || 0.55;
-        const prog = 1 - p.moveTimer / dur;
-        const jmpScale = 0.78 + ((p.attrs.jmp || 80) - 70) * 0.014;
-        jumpLift = Math.sin(prog * Math.PI) * (24 * jmpScale);
-    } else if (pose === 'JUMP_CATCH') {
-        const prog = 1 - p.catchAnimTimer / 0.72;
-        const spcScale = 0.85 + ((p.attrs.spc || p.attrs.jmp || 82) - 75) * 0.012;
-        jumpLift = Math.sin(prog * Math.PI) * (25 * spcScale);
-    } else if (pose === 'DIVE_CATCH') {
-        if (p.diving) {
-            const prog = 1 - (p.diveTimer / 0.42);
-            jumpLift = Math.sin(prog * Math.PI) * 14;
-        } else if (p.diveCatchSequence && p.diveCatchSequence.stage === 'AIR') {
-            const prog = 1 - (p.diveCatchSequence.timer / p.diveCatchSequence.airDuration);
-            jumpLift = Math.sin(prog * Math.PI) * 14;
-        } else {
-            const prog = 1 - ((p.catchAnimTimer || 0.3) / 0.72);
-            jumpLift = Math.sin(prog * Math.PI) * 13;
-        }
-    } else if (pose === 'DIVE_TACKLE') {
-        const prog = 1 - ((p.diveTackleTimer || 0.3) / 0.60);
-        jumpLift = Math.sin(prog * Math.PI) * (p.tackleType === 'BIG_HIT' ? 14 : 11);
-    } else if (pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        jumpLift = Math.abs(Math.sin(performance.now() * 0.009)) * 16;
-    }
-
-
-    const isHorizontal = (pose === 'DIVE_CATCH' || pose === 'DIVE_TACKLE' || pose === 'DOWNED');
-    const shadowScale = Math.max(0.45, 1 - jumpLift / 48);
-
-
-    // Turf Ground Shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-    ctx.beginPath();
-    ctx.ellipse(px, py + 9, (isHorizontal ? 20 : 12) * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-
-    // Carrier Selection Ring
-    if (isCarrier && !p.downed && !p.isRef) {
         ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(aim.x, aim.y, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(aim.x - 19, aim.y);
+        ctx.lineTo(aim.x + 19, aim.y);
+        ctx.moveTo(aim.x, aim.y - 19);
+        ctx.lineTo(aim.x, aim.y + 19);
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+
+function drawPlayer(p) {
+    const pos = yardToScreen(p.x, p.y);
+    const ppy = pos.ppy;
+    const scale = ppy / 16;
+    const isCarrier = state.carrier === p;
+    const facing = p.isHome ? -1 : 1; // Home drives left (-1), Away faces right (+1)
+
+
+    let jumpY = 0;
+    let spinScaleX = 1;
+    let bodyTilt = 0;
+
+
+    if (p.ragdoll && p.ragdoll.active) {
+        jumpY = p.ragdoll.z * ppy * 0.55;
+        bodyTilt = p.ragdoll.angle;
+    } else if (p.downed) {
+        const up = p.getUpProgress || 0;
+        bodyTilt = facing * (Math.PI / 2.05) * (1 - up);
+        jumpY = -4 * scale * (1 - up);
+    } else if (p.diveTackleTimer > 0) {
+        bodyTilt = facing * (Math.PI / 2.25);
+        jumpY = 4 * scale;
+    } else if (p.wrapTackleTimer > 0) {
+        bodyTilt = facing * 0.48;
+    } else if (p.stumbleTimer > 0) {
+        bodyTilt = -facing * 0.35 + Math.sin(p.stumbleTimer * 26) * 0.25;
+    } else if (p.diveCatchSequence && p.catchAnimTimer > 0) {
+        const prog = 1 - (p.catchAnimTimer / 0.65);
+        if (prog < 0.55) {
+            bodyTilt = facing * (Math.PI / 2.2);
+            jumpY = Math.sin((prog / 0.55) * Math.PI) * 9 * scale;
+        } else {
+            const up = (prog - 0.55) / 0.45;
+            bodyTilt = facing * (Math.PI / 2.2) * (1 - up);
+        }
+    } else if (p.diving) {
+        bodyTilt = facing * (Math.PI / 2.3);
+        jumpY = 4 * scale;
+    } else if (p.moveTimer > 0) {
+        const frac = 1 - p.moveTimer / (p.moveDuration || 0.55);
+        if (p.moveType === 'HURDLE') {
+            const jmpBonus = 1 + (((p.attrs.jmp || 82) - 75) / 25) * 0.45;
+            jumpY = Math.sin(frac * Math.PI) * 19 * scale * jmpBonus;
+            bodyTilt = Math.sin(frac * Math.PI) * 0.32 * facing;
+        } else if (p.moveType === 'SPIN') {
+            spinScaleX = Math.cos(frac * Math.PI * 2);
+        } else if (p.moveType === 'TRUCK') {
+            bodyTilt = facing * 0.48;
+        } else if (p.moveType === 'STIFFARM') {
+            bodyTilt = facing * 0.22;
+        }
+    }
+
+
+    const legSwing = (p.downed || p.diveTackleTimer > 0 || (p.ragdoll && p.ragdoll.active))
+        ? Math.sin((p.ragdoll ? p.ragdoll.limbPhase : 0)) * 5 * scale
+        : Math.sin(p.anim || 0) * 5 * scale;
+
+
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+
+
+    // Highlight ring under active ball carrier or targeted receiver
+    if (isCarrier || (state.phase === 'BALL_IN_AIR' && state.ball.targetReceiver === p)) {
+        ctx.strokeStyle = isCarrier ? '#4ade80' : '#facc15';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(px, py + 9, 15, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 6 * scale, 13 * scale, 6 * scale, 0, 0, Math.PI * 2);
         ctx.stroke();
     }
 
 
-    const bob = (!isHorizontal && isMoving) ? Math.abs(Math.sin(p.anim)) * 2.4 : 0;
-    const facing = p.isHome ? -1 : 1;
-
-
-    ctx.save();
-    ctx.translate(px, py - jumpLift - bob);
-
-
-    // Volumetric 3D Spin Move Effect (360° Cylindrical Body & Shoulder Rotation)
-    let spinAngle = 0;
-    if (pose === 'SPIN') {
-        const dur = p.moveDuration || 0.50;
-        const spinProg = 1 - (p.moveTimer / dur);
-        spinAngle = spinProg * Math.PI * 2;
-        // Dual 3D counter-rotating vortex rings around carrier
-        ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.ellipse(0, -4, 18, 6.2, spinAngle * 0.35, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(0, -14, 15, 5.0, -spinAngle * 0.35, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    }
-    ctx.scale(facing, 1);
-
-
-    function drawDetailedLeg(hipX, hipY, hipAng, kneeAng) {
-        ctx.save();
-        ctx.translate(hipX, hipY);
-        ctx.rotate(hipAng);
-
-
-        // Sculpted Quad / Thigh with pant stripe & cel shading
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.roundRect(-4.2, -1.5, 8.4, 9.6, 3.8);
-        ctx.fill();
-
-
-        ctx.fillStyle = pants;
-        ctx.beginPath();
-        ctx.roundRect(-3.1, -0.5, 6.2, 8.0, 3.0);
-        ctx.fill();
-
-
-        // Thigh muscle highlight & side pant stripe
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(-1.2, 0.5, 2.2, 6.2);
-        ctx.fillStyle = trim;
-        ctx.fillRect(-3.1, 0.5, 1.4, 6.8);
-
-
-        // Knee & Lower Leg (Team Calf Sleeve + White Sock + Cleat)
-        ctx.translate(0, 7.2);
-        ctx.rotate(kneeAng);
-
-
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.roundRect(-3.5, -1.2, 7.0, 9.2, 3.0);
-        ctx.fill();
-
-
-        // Team-colored upper calf sleeve
-        ctx.fillStyle = jersey;
-        ctx.fillRect(-2.4, -0.2, 4.8, 4.0);
-        // White athletic sock
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-2.3, 3.6, 4.6, 3.2);
-
-
-        // Detailed Cleat with heel, toe & bottom spikes
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(-2.8, 6.2, 7.2, 3.6, [1.5, 3, 1.5, 1.5]);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-1.5, 7.0, 3.2, 1.0); // Cleat lace/swoosh accent
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(-2.2, 9.6, 1.2, 1.2); // Spikes
-        ctx.fillRect(0.6, 9.6, 1.2, 1.2);
-        ctx.fillRect(3.0, 9.6, 1.2, 1.2);
-        ctx.restore();
-    }
-
-
-    function drawDetailedArm(shX, shY, armAng, len = 10.5, hasBall = false) {
-        ctx.save();
-        ctx.translate(shX, shY);
-        ctx.rotate(armAng);
-
-
-        // Jersey Sleeve Cap
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.roundRect(-3.8, -1.8, 7.6, 5.2, 3.2);
-        ctx.fill();
-        ctx.fillStyle = jersey;
-        ctx.beginPath();
-        ctx.roundRect(-2.8, -0.8, 5.6, 3.8, 2.5);
-        ctx.fill();
-        ctx.fillStyle = trim;
-        ctx.fillRect(-2.8, 2.0, 5.6, 1.1);
-
-
-        // Muscular Bicep & Forearm
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.roundRect(-3.1, 2.4, 6.2, len - 1.2, 2.8);
-        ctx.fill();
-        ctx.fillStyle = skin;
-        ctx.beginPath();
-        ctx.roundRect(-2.1, 2.8, 4.2, len - 2.2, 2.2);
-        ctx.fill();
-        // Forearm muscle highlight
-        ctx.fillStyle = 'rgba(255,255,255,0.20)';
-        ctx.fillRect(-0.8, 3.5, 1.5, len - 4.0);
-
-
-        // Team-Colored Receiver Glove + White Wrist Tape
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-2.2, len - 2.6, 4.4, 1.6);
-        ctx.fillStyle = jersey;
-        ctx.strokeStyle = '#090d14';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.roundRect(-2.4, len - 1.2, 4.8, 3.6, 1.6);
-        ctx.fill();
-        ctx.stroke();
-
-
-        if (hasBall) {
-            ctx.save();
-            ctx.translate(1.8, len + 0.8);
-            ctx.rotate(0.28);
-            ctx.fillStyle = '#7c2d12';
-            ctx.strokeStyle = '#090d14';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 6.4, 3.8, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            // White ball stripes & laces
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(-3.6, -2.5);
-            ctx.lineTo(-3.6, 2.5);
-            ctx.moveTo(3.6, -2.5);
-            ctx.lineTo(3.6, 2.5);
-            ctx.moveTo(-2.0, -1.2);
-            ctx.lineTo(2.0, -1.2);
-            ctx.stroke();
-            ctx.restore();
-        }
-        ctx.restore();
-    }
-
-
-    function drawDetailedHelmet(hx, hy, tilt = 0) {
-        ctx.save();
-        ctx.translate(hx, hy);
-        ctx.rotate(tilt);
-        if (p.isRef) {
-            ctx.fillStyle = '#111827';
-            ctx.beginPath();
-            ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(2, -1, 7.5, 2.6);
-            ctx.restore();
-            return;
-        }
-        if (p.isCam) {
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(-6, -2, 12, 2.6);
-            ctx.restore();
-            return;
-        }
-
-
-        // Outer Helmet Shell Outline
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.arc(0, 0, 8.4, 0, Math.PI * 2);
-        ctx.fill();
-
-
-        // Main Helmet Shell
-        ctx.fillStyle = helmet;
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.1, 0, Math.PI * 2);
-        ctx.fill();
-
-
-        // Center Crown Stripe & Glossy Specular Highlight
-        ctx.fillStyle = trim;
-        ctx.beginPath();
-        ctx.ellipse(-1.2, -5.0, 4.6, 1.6, -0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        ctx.beginPath();
-        ctx.ellipse(-2.4, -3.2, 2.6, 1.2, -0.4, 0, Math.PI * 2);
-        ctx.fill();
-
-
-        // Side Helmet Number / Decal Accent
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-4.5, -1.8, 3.0, 2.4);
-
-
-        // Face Opening (Skin & Determined Eye/Brow)
-        ctx.fillStyle = skin;
-        ctx.beginPath();
-        ctx.roundRect(1.2, -2.5, 4.4, 4.8, 1.4);
-        ctx.fill();
-        ctx.fillStyle = '#090d14';
-        ctx.fillRect(2.6, -1.6, 2.2, 1.1);
-
-
-        // Multi-Bar Metallic Facemask Cage
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(1.8, -1.8);
-        ctx.lineTo(7.4, -1.4);
-        ctx.moveTo(1.8, 0.5);
-        ctx.lineTo(7.6, 0.8);
-        ctx.moveTo(1.8, 2.6);
-        ctx.lineTo(6.8, 3.0);
-        ctx.moveTo(5.2, -2.0);
-        ctx.lineTo(5.0, 3.2);
-        ctx.stroke();
-
-
-        ctx.restore();
-    }
-
-
-    function drawDetailedArm(shX, shY, armAng, len = 9.5, hasBall = false) {
-        ctx.save();
-        ctx.translate(shX, shY);
-        ctx.rotate(armAng);
-        ctx.fillStyle = '#090d14';
-        ctx.fillRect(-2.8, -1, 5.6, len + 1.5);
-        ctx.fillStyle = skin;
-        ctx.fillRect(-1.9, 0, 3.8, len);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-2.1, len - 2.5, 4.2, 3.0);
-        if (hasBall) {
-            ctx.fillStyle = '#78350f';
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.ellipse(1.5, len - 1, 5.5, 3.2, 0.3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-
-    function drawDetailedHelmet(hx, hy, tilt = 0) {
-        ctx.save();
-        ctx.translate(hx, hy);
-        ctx.rotate(tilt);
-        if (p.isRef) {
-            ctx.fillStyle = '#111827';
-            ctx.beginPath();
-            ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(2, -1, 7, 2.5);
-            ctx.restore();
-            return;
-        }
-        if (p.isCam) {
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(-6, -2, 12, 2.5);
-            ctx.restore();
-            return;
-        }
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = helmet;
-        ctx.beginPath();
-        ctx.arc(0, 0, 6.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(1.5, -2.2, 4.8, 3.2);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.3;
-        ctx.strokeRect(2.2, -2.0, 4.8, 4.4);
-        ctx.restore();
-    }
-
-
-    // =========================================================================
-    // 1. HORIZONTAL POSES: FULL-EXTENSION SUPERMAN DIVE, DIVING TACKLE, DOWNED
-    // =========================================================================
-    if (isHorizontal) {
-        ctx.save();
-        ctx.translate(0, pose === 'DOWNED' ? 6 : 1);
-
-
-        // Dynamic airborne pitch & motion speed lines for Superman Dive
-        if (pose === 'DIVE_CATCH') {
-            const diveProg = p.diving
-                ? (1 - p.diveTimer / 0.42)
-                : (p.diveCatchSequence && p.diveCatchSequence.stage === 'AIR'
-                    ? (1 - p.diveCatchSequence.timer / p.diveCatchSequence.airDuration)
-                    : (1 - (p.catchAnimTimer || 0.3) / 0.72));
-            const pitch = -0.24 + diveProg * 0.34;
-            ctx.rotate(pitch);
-
-
-            // Air-streak speed lines behind cleats & outstretched ball
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(-26, -5);
-            ctx.lineTo(-15, -5);
-            ctx.moveTo(-29, 2);
-            ctx.lineTo(-17, 2);
-            ctx.stroke();
-        } else if (pose === 'DIVE_TACKLE') {
-            ctx.rotate(p.tackleType === 'BIG_HIT' ? -0.18 : 0.10);
-            if (p.diveTackleTimer > 0.35) {
-                ctx.strokeStyle = p.tackleType === 'BIG_HIT' ? 'rgba(239, 68, 68, 0.85)' : 'rgba(250, 204, 21, 0.75)';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(14, -4, (0.62 - p.diveTackleTimer) * 48, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-        }
-
-
-        // Trailing arm tucked back behind torso for athletic balance (matches reference image)
-        if (pose === 'DIVE_CATCH') {
-            drawDetailedArm(-4, -6, 1.85, 8.5, false);
-        }
-
-
-        // Split trailing legs with angled cleated heels
-        const legKick = pose === 'DIVE_CATCH' ? Math.sin(performance.now() * 0.025) * 0.14 : 0;
-        drawDetailedLeg(-8, -3.5, 1.38 + legKick, 0.18);
-        drawDetailedLeg(-8, 1.5, 1.72 - legKick, 0.28);
-
-
-        // Sculpted Arched Torso with Cel Shading & Jersey Number
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath();
-        ctx.roundRect(-10.5, -7.8, 20.5, 12.6, 5.2);
-        ctx.fill();
-
-
-        ctx.fillStyle = jersey;
-        ctx.beginPath();
-        ctx.roundRect(-9.2, -6.5, 18.0, 10.0, 4.4);
-        ctx.fill();
-
-
-        // Top highlight & shoulder trim
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(-7.5, -6.0, 14.0, 3.0);
-        ctx.fillStyle = trim;
-        ctx.fillRect(3.2, -6.5, 4.8, 4.2);
-
-
-        // Crisp jersey number on diving torso
-        ctx.save();
-        ctx.translate(-1.5, -0.5);
-        ctx.scale(facing, 1);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 8px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.attrs.num, 0, 2.5);
-        ctx.restore();
-
-
-        // Lead arm fully outstretched forward cradling/reaching for the ball
-        drawDetailedArm(8, -2.5, -1.62, 13.0, pose === 'DIVE_CATCH' || (pose === 'DOWNED' && isCarrier));
-
-
-        // Helmet looking forward toward the ball/goal line
-        drawDetailedHelmet(13.5, -3.2, -0.15);
-
-
-        ctx.restore();
-        ctx.restore();
-        return;
-    }
-
-
-    // =========================================================================
-    // 0C. MID-AIR RAGDOLL FLIP POSE (FAILED HURDLE CLIPPED BY DEFENDER)
-    // =========================================================================
-    if (pose === 'RAGDOLL' && p.ragdoll) {
-        const rg = p.ragdoll;
-        const flail1 = Math.sin(rg.limbPhase) * 0.95;
-        const flail2 = Math.cos(rg.limbPhase * 1.15) * 0.95;
-
-
-        ctx.save();
-        ctx.translate(0, -6);
-        ctx.rotate(rg.angle);
-
-
-        drawDetailedLeg(-3, 5, 0.6 + flail1, 0.7 + Math.abs(flail2) * 0.5);
-        drawDetailedLeg(3, 5, -0.6 - flail2, 0.8 + Math.abs(flail1) * 0.5);
-
-
-        ctx.fillStyle = '#090d14';
-        ctx.fillRect(-10.2, -9.5, 20.4, 16.5);
-        ctx.fillStyle = jersey;
-        ctx.fillRect(-8.8, -8.2, 17.6, 14.0);
-        ctx.fillStyle = trim;
-        ctx.fillRect(-8.8, -8.2, 4.2, 5.2);
-        ctx.fillRect(4.6, -8.2, 4.2, 5.2);
-
-
-        drawDetailedArm(-7, -6, -1.9 + flail2, 9.5, false);
-        drawDetailedArm(7, -6, 1.8 - flail1, 9.5, true);
-
-
-        drawDetailedHelmet(0, -13.5, flail1 * 0.35);
-        ctx.restore();
-        ctx.restore();
-        return;
-    }
-
-
-    // =========================================================================
-    // 1. HORIZONTAL POSES: DIVING CATCH, DIVING TACKLE, DOWNED ON TURF
-    // =========================================================================
-    if (isHorizontal) {
-        ctx.save();
-        ctx.translate(0, pose === 'DOWNED' ? 6 : 2);
-        if (pose === 'DIVE_CATCH') ctx.rotate(-0.14);
-        else if (pose === 'DIVE_TACKLE') {
-            ctx.rotate(p.tackleType === 'BIG_HIT' ? -0.18 : 0.10);
-            if (p.diveTackleTimer > 0.35) {
-                ctx.strokeStyle = p.tackleType === 'BIG_HIT' ? 'rgba(239, 68, 68, 0.85)' : 'rgba(250, 204, 21, 0.75)';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(14, -4, (0.62 - p.diveTackleTimer) * 48, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-        }
-
-
-        drawDetailedLeg(-8, -2, 1.48, 0.12);
-        drawDetailedLeg(-8, 1, 1.65, 0.25);
-
-
-        ctx.fillStyle = '#090d14';
-        ctx.fillRect(-9, -7, 18, 11);
-        ctx.fillStyle = jersey;
-        ctx.fillRect(-7.8, -5.8, 15.6, 8.6);
-        ctx.fillStyle = trim;
-        ctx.fillRect(3.5, -5.8, 4.2, 3.8);
-
-
-        drawDetailedArm(7, -3, -1.55, 11.5, pose === 'DIVE_CATCH' || (pose === 'DOWNED' && isCarrier));
-        drawDetailedHelmet(12, -2, 0.2);
-
-
-        ctx.restore();
-        ctx.restore();
-        return;
-    }
-
-
-    // =========================================================================
-    // 2. KNEELING / GETTING-UP TRANSITION POSES
-    // =========================================================================
-    if (pose === 'KNEEL_UP' || pose === 'STAND_UP') {
-        const lift = pose === 'KNEEL_UP' ? 5 : 2;
-        ctx.translate(0, lift);
-        drawDetailedLeg(-3, 0, 1.1, 1.3);
-        drawDetailedLeg(4, -2, -0.5, 1.1);
-
-
-        ctx.fillStyle = '#090d14';
-        ctx.fillRect(-9.5, -14, 19, 15);
-        ctx.fillStyle = jersey;
-        ctx.fillRect(-8.2, -12.8, 16.4, 12.6);
-
-
-        drawDetailedArm(6, -10, -0.4, 9.5, isCarrier);
-        drawDetailedHelmet(1, -18, 0.15);
-        ctx.restore();
-        return;
-    }
-
-
-    // =========================================================================
-    // 3. UPRIGHT & ATHLETIC POSES (INCLUDING 3D VOLUMETRIC SPIN)
-    // =========================================================================
-    if (pose === 'TRUCK') ctx.rotate(0.32);
-    else if (pose === 'WRAP_TACKLE') ctx.rotate(0.45);
-    else if (pose === 'STUMBLE') ctx.rotate(0.38 + Math.sin(performance.now() * 0.03) * 0.12);
-    else if (pose === 'SPRINT') ctx.rotate(0.14);
-    else if (pose === 'RUN') ctx.rotate(0.07);
-    else if (pose === 'PRE_SNAP_CENTER') ctx.rotate(0.42);
-    else if (pose === 'OVER_SHOULDER_CATCH') ctx.rotate(-0.18);
-
-
-    // Back Arm
-    if (pose === 'STIFF_ARM') {
-        drawDetailedArm(-6, -12, 0.25, 7.5, true);
-    } else if (pose === 'WRAP_TACKLE') {
-        drawDetailedArm(6, -12, -1.65, 12.5, false);
-    } else if (pose === 'QB_THROW') {
-        drawDetailedArm(-7, -13, -2.55, 10.5, true);
-    } else if (pose === 'QB_HANDOFF') {
-        drawDetailedArm(7, -11, -1.35, 10.5, false);
-    } else if (pose === 'JUMP_CATCH' || pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        drawDetailedArm(-7, -13, -2.75, 11.0, false);
-    } else if (pose === 'OVER_SHOULDER_CATCH') {
-        drawDetailedArm(-7, -13, -2.2, 10.5, true);
-    } else if (pose === 'REFEREE') {
-        drawDetailedArm(-7, -12, -2.4, 10.5, isCarrier);
-    } else {
-        const swing = isMoving ? Math.sin(p.anim) * 0.72 : 0.12;
-        drawDetailedArm(-6, -12, swing, 8.8, false);
-    }
-
-
-    // Legs
-    if (pose === 'HURDLE') {
-        drawDetailedLeg(3, -1, -0.95, 1.35);
-        drawDetailedLeg(-3, -1, 0.72, 0.95);
-    } else if (pose === 'SPIN') {
-        const sLeg = Math.sin(spinAngle) * 0.55;
-        drawDetailedLeg(-3.5, 0, sLeg, 0.35);
-        drawDetailedLeg(3.5, 0, -sLeg, 0.35);
-    } else if (pose === 'WRAP_TACKLE') {
-        const churn = Math.sin(performance.now() * 0.035) * 0.65;
-        drawDetailedLeg(-4, 0, 0.55 + churn, 0.45);
-        drawDetailedLeg(4, 0, -0.45 - churn, 0.45);
-    } else if (pose === 'STUMBLE') {
-        const stum = Math.sin(performance.now() * 0.04) * 0.8;
-        drawDetailedLeg(-4, 0, 0.68 + stum, 0.55);
-        drawDetailedLeg(4, 0, -0.58 - stum, 0.65);
-    } else if (pose === 'JUMP_CATCH' || pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        drawDetailedLeg(-4, 0, 0.35, 0.45);
-        drawDetailedLeg(4, 0, -0.35, 0.45);
-    } else if (pose === 'PRE_SNAP_CENTER') {
-        drawDetailedLeg(-4, 0, 0.45, 0.65);
-        drawDetailedLeg(4, 0, -0.25, 0.65);
-    } else if (isMoving) {
-        const stride = (pose === 'SPRINT' ? 0.92 : 0.68) * Math.sin(p.anim);
-        const kneeBend = Math.max(0, Math.sin(p.anim + 0.5)) * 0.55;
-        const backKnee = Math.max(0, Math.sin(p.anim + Math.PI + 0.5)) * 0.55;
-        drawDetailedLeg(-3.5, 0, stride, kneeBend);
-        drawDetailedLeg(3.5, 0, -stride, backKnee);
-    } else {
-        drawDetailedLeg(-3.5, 0, 0.08, 0.05);
-        drawDetailedLeg(3.5, 0, -0.08, 0.05);
-    }
-
-
-    // Volumetric 3D Torso / Jersey (Maintains full cylindrical width & rotates shoulders/number in 3D!)
-    const spinShift = pose === 'SPIN' ? Math.sin(spinAngle) * 5.2 : 0;
-    const isBackTurned = pose === 'SPIN' && Math.cos(spinAngle) < -0.1;
-
-
-    ctx.fillStyle = '#090d14';
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.beginPath();
-    ctx.roundRect(-10.4, -15.8, 20.8, 17.0, 5.2);
+    ctx.ellipse(0, 6 * scale, 10 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (p.isRef) {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(-9.0, -14.5, 18.0, 14.4, 4.2);
-        ctx.fill();
-        ctx.fillStyle = '#111827';
-        for (let sx = -7; sx <= 6; sx += 4) {
-            ctx.fillRect(sx, -14.2, 2, 14.0);
-        }
-    } else {
-        ctx.fillStyle = jersey;
-        ctx.beginPath();
-        ctx.roundRect(-9.0, -14.5, 18.0, 14.4, 4.2);
-        ctx.fill();
-        // 3D cylindrical specular highlight & rotating shoulder pads
-        ctx.fillStyle = isBackTurned ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.22)';
-        ctx.fillRect(-8.6 + spinShift * 0.6, -14.2, 6.2, 13.8);
-        ctx.fillStyle = trim;
-        if (pose === 'SPIN') {
-            const padL = -8.8 + Math.max(0, spinShift * 0.7);
-            const padR = 4.6 + Math.min(0, spinShift * 0.7);
-            ctx.fillRect(padL, -14.2, 4.4, 5.4);
-            ctx.fillRect(padR, -14.2, 4.4, 5.4);
-        } else {
-            ctx.fillRect(-8.8, -14.2, 4.4, 5.4);
-            ctx.fillRect(4.4, -14.2, 4.4, 5.4);
-        }
 
 
-        // Jersey Number wraps smoothly across the 3D torso cylinder during spin
-        ctx.save();
-        ctx.translate(spinShift, 0);
-        ctx.scale(facing, 1);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 8.5px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.attrs.num, 0, -4.5);
-        ctx.restore();
-    }
+    ctx.translate(0, -jumpY);
+    ctx.rotate(bodyTilt);
+    ctx.scale(spinScaleX * scale, scale);
 
 
-    // Front Arm (Holds football directly in arm/hands—no floating ball icon!)
-    if (pose === 'SPIN') {
-        const orbitX = Math.cos(spinAngle) * 8.2;
-        drawDetailedArm(orbitX, -12, -0.55 + Math.sin(spinAngle) * 0.35, 8.8, isCarrier && !isBackTurned);
-    } else if (pose === 'STIFF_ARM') {
-        drawDetailedArm(7, -12, -1.57, 13.5, false);
-    } else if (pose === 'WRAP_TACKLE') {
-        drawDetailedArm(7, -10, -1.42, 12.5, false);
-    } else if (pose === 'STUMBLE') {
-        drawDetailedArm(7, -12, -1.9 + Math.sin(performance.now() * 0.03) * 0.5, 9.0, isCarrier);
-    } else if (pose === 'TRUCK') {
-        drawDetailedArm(7, -11, -1.15, 9.5, isCarrier);
-    } else if (pose === 'RECEIVING' || pose === 'OVER_SHOULDER_CATCH') {
-        drawDetailedArm(7, -12, -1.35, 10.5, isCarrier);
-    } else if (pose === 'JUMP_CATCH' || pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        drawDetailedArm(7, -13, -2.65, 11.0, isCarrier);
-    } else if (pose === 'PRE_SNAP_CENTER') {
-        drawDetailedArm(7, -10, -0.35, 10.5, false);
-    } else {
-        const swing = isMoving ? -Math.sin(p.anim) * 0.72 : -0.15;
-        drawDetailedArm(6, -12, isCarrier ? -0.48 : swing, 8.8, isCarrier);
-    }
+    const t = p.team;
 
 
-    // Helmet (rotates smoothly in 3D during spin)
-    drawDetailedHelmet(0.5 + spinShift * 0.25, -19.5, pose === 'TRUCK' ? 0.15 : 0);
+    // Back Leg + Sock + Cleat
+    ctx.fillStyle = t.pants;
+    ctx.fillRect(-5 - legSwing * 0.5, -2, 4.5, 7);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-5 - legSwing * 0.5, 4, 4.5, 3);
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(-6 - legSwing * 0.5, 6.5, 6, 2.5);
 
 
-    ctx.restore();
-}
+    // Front Leg + Sock + Cleat
+    ctx.fillStyle = t.pants;
+    ctx.fillRect(0.5 + legSwing * 0.5, -2, 4.5, 7);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0.5 + legSwing * 0.5, 4, 4.5, 3);
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(-0.5 + legSwing * 0.5, 6.5, 6, 2.5);
 
 
-// ============================================================================
-// CONTESTED CATCH CAPSULE METER & ON-FIELD BANNER
-// ============================================================================
-function drawCatchMeter(wr) {
-    const m = state.catchMeter;
-    const cx = yardToPxX(wr.x);
-    const cy = yardToPxY(wr.y) - 42;
-    const w = 86;
-    const h = 13;
-    const x = cx - w / 2;
-    const y = cy;
-
-
-    ctx.save();
-    // Capsule pill clip
+    // Jersey & Shoulder Pads
+    ctx.fillStyle = t.primary;
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, h / 2);
-    ctx.fillStyle = '#334155';
+    ctx.roundRect(-7.5, -13, 15, 12, 3);
     ctx.fill();
-    ctx.clip();
-
-
-    // Dark Gray (0% Miss)
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(x, y, w * m.yellowStart, h);
-
-
-    // Yellow (25% Contested Catch)
-    ctx.fillStyle = '#eab308';
-    ctx.fillRect(x + w * m.yellowStart, y, w * (m.greenStart - m.yellowStart), h);
-
-
-    // Green (100% Guaranteed Catch - shrinks dynamically with coverage)
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(x + w * m.greenStart, y, w * (m.greenEnd - m.greenStart), h);
-
-
-    // Red (0% Over-charged)
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(x + w * m.greenEnd, y, w * (1 - m.greenEnd), h);
-
-
-    ctx.restore();
-
-
-    // Capsule Outline
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, h / 2);
     ctx.stroke();
 
 
-    // Vertical Tick Needle
-    const needleX = x + w * m.progress;
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(needleX - 2, y - 3, 4, h + 6);
-    ctx.strokeRect(needleX - 2, y - 3, 4, h + 6);
+    // Shoulder Stripes
+    ctx.fillStyle = t.secondary;
+    ctx.fillRect(-7.5, -12, 3.5, 3.5);
+    ctx.fillRect(4, -12, 3.5, 3.5);
 
 
-    // Helper Prompt Text
+    // Jersey Number
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3;
-    ctx.font = '900 9.5px Inter, sans-serif';
+    ctx.font = '900 7px Inter, sans-serif';
     ctx.textAlign = 'center';
-    const label = m.result ? `{m.result === 'GREEN' ? '100%' : m.result === 'YELLOW' ? '25%' : '0%'})` : 'HOLD & RELEASE IN GREEN!';
-    ctx.strokeText(label, cx, y - 6);
-    ctx.fillText(label, cx, y - 6);
+    ctx.fillText(p.attrs.num, 0, -4.5);
+
+
+    // Arms (Throwing / Handoff / Catching / Stiff-Arm / Tackle Wrap / Ragdoll)
+    const armSkin = p.attrs.skin || '#7c4d2b';
+    ctx.fillStyle = armSkin;
+    if (p.ragdoll && p.ragdoll.active) {
+        const flail = Math.sin(p.ragdoll.limbPhase) * 6;
+        ctx.fillRect(-10, -14 + flail * 0.4, 3.5, 8);
+        ctx.fillRect(6.5, -14 - flail * 0.4, 3.5, 8);
+    } else if (p.throwAnimTimer > 0) {
+        // QB follow-through throwing arm extended toward target
+        ctx.fillRect(facing * 5, -16, facing * 9, 3.5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(facing * 13, -16, facing * 2.5, 3.5);
+    } else if (p.handoffTimer > 0) {
+        // QB extending ball out to RB on handoff
+        ctx.fillRect(facing * 4, -11, facing * 8, 3.5);
+    } else if (p.catchAnimTimer > 0) {
+        // Receiver hands reaching up/out for catch
+        ctx.fillRect(-7, -18, 3.5, 7);
+        ctx.fillRect(3.5, -18, 3.5, 7);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-7, -19, 3.5, 2.5);
+        ctx.fillRect(3.5, -19, 3.5, 2.5);
+    } else if (p.wrapTackleTimer > 0 || p.diveTackleTimer > 0) {
+        // Defender wrapping arms forward for tackle
+        ctx.fillRect(facing * 4, -12, facing * 9, 3.5);
+        ctx.fillRect(facing * 4, -8, facing * 9, 3.5);
+    } else if (p.moveTimer > 0 && p.moveType === 'STIFFARM') {
+        ctx.fillRect(facing * 5, -11, facing * 10, 3.5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(facing * 13, -11.5, facing * 3, 4.5);
+    } else if (p.celebrating) {
+        const wave = Math.sin(performance.now() * 0.015) * 2.5;
+        ctx.fillRect(-8.5, -20 + wave, 3.5, 8);
+        ctx.fillRect(5, -20 - wave, 3.5, 8);
+    } else {
+        ctx.fillRect(-9.5, -11, 3, 7);
+        ctx.fillRect(6.5, -11, 3, 7);
+    }
+
+
+    // Helmet & Facemask
+    ctx.fillStyle = t.helmet;
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -17.5, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+
+    // Facemask bars
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(facing * 2, -18.5);
+    ctx.lineTo(facing * 6.5, -18.5);
+    ctx.moveTo(facing * 2, -16.5);
+    ctx.lineTo(facing * 6.5, -16.5);
+    ctx.stroke();
+
+
+    // Football tucked in carrier's arm
+    if (isCarrier) {
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(facing * 5, -8, 4.2, 2.4, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+
+
+    ctx.restore();
+
+
+    // Player Name & Openness Indicator above head
+    if (!p.blocker) {
+        ctx.save();
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isCarrier ? '#4ade80' : (p.isHome ? '#ffffff' : '#cbd5e1');
+        ctx.fillText(p.attrs.name, pos.x, pos.y - 27 * scale - jumpY);
+
+
+        // Openness dot for receivers during Dropback
+        if (state.phase === 'DROPBACK' && p.isHome && p.role !== 'QB') {
+            let minDef = 99;
+            state.defense.forEach(d => {
+                const dist = Math.hypot(d.x - p.x, d.y - p.y);
+                if (dist < minDef) minDef = dist;
+            });
+            ctx.fillStyle = minDef > 3.2 ? '#4ade80' : (minDef > 1.8 ? '#facc15' : '#ef4444');
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y - 36 * scale, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+
+function drawRefereeAndCameraman() {
+    // 1. Official NFL Referee (Black & White Striped Shirt + White Cap)
+    if (state.referee) {
+        const r = state.referee;
+        const pos = yardToScreen(r.x, r.y);
+        const s = pos.ppy / 16;
+        const leg = Math.sin(r.anim || 0) * 4 * s;
+
+
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6 * s, 9 * s, 4 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+
+        ctx.scale(s, s);
+        // Black pants
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-4.5 - leg * 0.4, -2, 4, 8);
+        ctx.fillRect(0.5 + leg * 0.4, -2, 4, 8);
+
+
+        // Striped referee jersey
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-7, -13, 14, 11);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(-5, -13, 2.2, 11);
+        ctx.fillRect(-1.1, -13, 2.2, 11);
+        ctx.fillRect(2.8, -13, 2.2, 11);
+
+
+        // Head & white ref cap
+        ctx.fillStyle = '#f1c27d';
+        ctx.beginPath();
+        ctx.arc(0, -17, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-5, -21, 10, 3);
+        ctx.fillRect(-7, -19, 4, 1.5);
+
+
+        // Signal arms when play ends or ball is spotted
+        if (state.phase === 'PLAY_OVER') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-10, -14, 3, 6);
+            ctx.fillRect(7, -14, 3, 6);
+        }
+        ctx.restore();
+    }
+
+
+    // 2. End-Zone Sideline Cameraman with Shoulder Camera & Flash
+    if (state.cameraman && state.cameraman.active) {
+        const cm = state.cameraman;
+        const pos = yardToScreen(cm.x, cm.y);
+        const s = pos.ppy / 16;
+
+
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.scale(s, s);
+        // Media vest
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-5, -2, 10, 8);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(-6.5, -12, 13, 10);
+        // Head + backwards cap
+        ctx.fillStyle = '#7c4d2b';
+        ctx.beginPath();
+        ctx.arc(0, -16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Broadcast shoulder camera
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(-3, -18, 12, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(9, -17, 3, 4);
+
+
+        // Camera flash burst
+        if (cm.flashTimer > 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            ctx.arc(13, -15, 11 * (cm.flashTimer / 0.45), 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+
+function drawParticles() {
+    state.particles.forEach(pt => {
+        const pos = yardToScreen(pt.x, pt.y);
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pos.x - pt.size * 0.5, pos.y - pt.z * pos.ppy * 0.5 - pt.size * 0.5, pt.size, pt.size);
+        ctx.restore();
+    });
+}
+
+
+function drawBallAndCatchMeter() {
+    // Draw airborne, bouncing, or tossed football
+    if (state.phase === 'BALL_IN_AIR' || state.ball.bouncing || (state.phase === 'PLAY_OVER' && state.ballTossedToRef && state.referee && !state.referee.hasBall)) {
+        const bPos = yardToScreen(state.ball.x, state.ball.y);
+        const zOffset = state.ball.z * bPos.ppy * 0.55;
+
+
+        // Ground shadow under ball
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(bPos.x, bPos.y + 4, 7, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+
+        // Football
+        ctx.save();
+        ctx.translate(bPos.x, bPos.y - zOffset);
+        ctx.rotate(state.ball.spinAngle || 0);
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Laces
+        ctx.beginPath();
+        ctx.moveTo(-3, 0);
+        ctx.lineTo(3, 0);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+
+    // CONTESTED CATCH TIMING METER OVER TARGET RECEIVER
+    if (state.phase === 'BALL_IN_AIR' && state.catchMeter.active && state.ball.targetReceiver) {
+        const wr = state.ball.targetReceiver;
+        const pos = yardToScreen(wr.x, wr.y);
+        const barW = 96;
+        const barH = 14;
+        const bx = pos.x - barW / 2;
+        const by = pos.y - 54;
+
+
+        ctx.save();
+        // Outer housing
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx - 3, by - 3, barW + 6, barH + 6, 6);
+        ctx.fill();
+        ctx.stroke();
+
+
+        // Red Zone (Full bar base)
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(bx, by, barW, barH);
+
+
+        // Yellow Good Zone
+        const yX = bx + state.catchMeter.yellowStart * barW;
+        const yW = (state.catchMeter.greenStart - state.catchMeter.yellowStart) * barW;
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(yX, by, yW, barH);
+
+
+        // Green Perfect Contested Catch Zone
+        const gX = bx + state.catchMeter.greenStart * barW;
+        const gW = (state.catchMeter.greenEnd - state.catchMeter.greenStart) * barW;
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(gX, by, gW, barH);
+
+
+        // Moving Needle
+        const needleX = bx + Math.min(1, state.catchMeter.progress) * barW;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(needleX - 2, by - 3, 4, barH + 6);
+
+
+        // Prompt label
+        ctx.font = '900 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = state.catchMeter.result === 'GREEN' ? '#4ade80' : '#ffffff';
+        const label = state.catchMeter.locked
+            ? (state.catchMeter.result === 'GREEN' ? 'PERFECT TIMING!' : (state.catchMeter.result === 'YELLOW' ? 'GOOD TIMING' : 'EARLY / LATE!'))
+            : 'HOLD & RELEASE [SPACE]';
+        ctx.fillText(label, pos.x, by - 7);
+        ctx.restore();
+    }
 }
 
 
 function drawBanner() {
-    const b = state.banner;
+    if (state.banner.timer <= 0) return;
     ctx.save();
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
-    ctx.strokeStyle = b.color;
-    ctx.lineWidth = 2.5;
-    const bw = Math.min(canvas.width - 40, 440);
-    const bh = 54;
-    const bx = canvas.width / 2 - bw / 2;
-    const by = 28;
+    const boxW = Math.min(canvas.width - 32, 480);
+    const boxH = 66;
+    const bx = (canvas.width - boxW) / 2;
+    const by = 18;
+
+
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+    ctx.strokeStyle = state.banner.color;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 12);
+    ctx.roundRect(bx, by, boxW, boxH, 14);
     ctx.fill();
     ctx.stroke();
 
 
-    ctx.fillStyle = b.color;
-    ctx.font = '900 15px Inter, sans-serif';
+    ctx.fillStyle = state.banner.color;
+    ctx.font = '900 16px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(b.text, canvas.width / 2, by + 24);
+    ctx.fillText(state.banner.text, canvas.width / 2, by + 29);
 
 
-    if (b.sub) {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 11px Inter, sans-serif';
-        ctx.fillText(b.sub, canvas.width / 2, by + 42);
-    }
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 11px Inter, sans-serif';
+    ctx.fillText(state.banner.sub, canvas.width / 2, by + 51);
     ctx.restore();
 }
 
 
-function showBanner(text, sub = '', duration = 1.4, color = '#facc15') {
+function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (state.phase === 'TEAM_SELECT' || state.phase === 'MAIN_MENU' || state.phase === 'FRANCHISE_HUB') return;
+
+
+    ctx.save();
+    if (state.screenShake && state.screenShake.timer > 0) {
+        const mag = state.screenShake.intensity * (state.screenShake.timer / 0.25);
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+    }
+
+
+    drawField();
+    drawRoutesAndAim();
+
+
+    // Draw all players sorted by Y-depth
+    const allPlayers = [...state.offense, ...state.defense].sort((a, b) => a.y - b.y);
+    allPlayers.forEach(drawPlayer);
+
+
+    drawRefereeAndCameraman();
+    drawParticles();
+    drawBallAndCatchMeter();
+    ctx.restore();
+
+
+    drawBanner();
+}
+
+
+// ============================================================================
+// UI & INPUT HELPERS
+// ============================================================================
+function showBanner(text, sub, duration = 1.6, color = '#facc15') {
     state.banner = { text, sub, timer: duration, color };
 }
 
 
-function updateHUD() {
-    if (state.gameMode === 'ONE_V_ONE') {
-        document.getElementById('hudHomeAbbr').textContent = `${state.homeCode} WR`;
-        document.getElementById('hudAwayAbbr').textContent = `${state.awayCode} DB`;
-        document.getElementById('hudHomeScore').textContent = state.oneVOneScore.wr;
-        document.getElementById('hudAwayScore').textContent = state.oneVOneScore.db;
-        document.getElementById('hudClock').textContent = '1V1 DRILL';
-        document.getElementById('hudDownDist').textContent = 'WR VS DB';
-        document.getElementById('hudBallSpot').textContent = 'PRESS [SPACE] TO CALL BALL';
-        return;
-    }
-    if (state.gameMode === 'PRACTICE') {
-        document.getElementById('hudHomeAbbr').textContent = 'CAMP';
-        document.getElementById('hudAwayAbbr').textContent = 'REPS';
-        document.getElementById('hudHomeScore').textContent = state.practiceStats.tds;
-        document.getElementById('hudAwayScore').textContent = state.practiceStats.reps;
-        document.getElementById('hudClock').textContent = 'PRACTICE';
-        document.getElementById('hudDownDist').textContent = state.practiceDrill;
-        document.getElementById('hudBallSpot').textContent = `${state.practiceStats.yds} TOTAL YDS`;
-        return;
-    }
-
-
-    document.getElementById('hudHomeScore').textContent = state.homeScore;
-    document.getElementById('hudAwayScore').textContent = state.awayScore;
-    const mins = Math.floor(state.clock / 60);
-    const secs = Math.floor(state.clock % 60).toString().padStart(2, '0');
-    document.getElementById('hudClock').textContent = `Q{mins}:${secs}`;
-    document.getElementById('hudDownDist').textContent = `${ordinal(state.down).toUpperCase()} & ${state.toGo}`;
-
-
-    const relYard = Math.round(110 - state.los);
-    const spotLabel = relYard === 50 ? '50 YD LINE' : (relYard < 50 ? `OWN ${relYard} YD LINE` : `OPP ${100 - relYard} YD LINE`);
-    document.getElementById('hudBallSpot').textContent = spotLabel;
-    document.getElementById('playNameBadge').textContent = PLAYS[state.playIdx].name;
+function ordinal(n) {
+    return n === 1 ? '1st' : (n === 2 ? '2nd' : (n === 3 ? '3rd' : `${n}th`));
 }
 
 
@@ -4821,22 +4359,61 @@ function finishFranchiseGame() {
     const won = state.homeScore >= state.awayScore;
     if (won) {
         f.wins++;
-        f.tradePicks++;
+        f.tradePicks += 2;
         if (f.week >= 3) {
-            sfx.touchdown();
-            showBanner('🏆 SUPER BOWL LXII CHAMPIONS!', `${f.city.toUpperCase()} ${f.name.toUpperCase()} WIN THE LOMBARDI TROPHY!`, 3.5, '#facc15');
-            f.week = 0;
-            f.wins = 0;
-            f.losses = 0;
+            showBanner('🏆 SUPER BOWL CHAMPIONS!', `${f.city.toUpperCase()} ${f.name.toUpperCase()} WIN THE LOMBARDI TROPHY!`, 3.5, '#facc15');
+            f.week = 0; // Start next dynasty season with your upgraded roster!
         } else {
             f.week++;
-            showBanner('FRANCHISE VICTORY! +1 TRADE PICK', `FINAL: ${state.homeScore} - ${state.awayScore}`, 2.6, '#4ade80');
+            showBanner('FRANCHISE VICTORY!', 'ADVANCING TO NEXT WEEK +2 TRADE PICKS', 2.8, '#4ade80');
         }
     } else {
         f.losses++;
-        showBanner('TOUGH LOSS — BACK TO FRONT OFFICE', `FINAL: ${state.homeScore} - ${state.awayScore}`, 2.6, '#ef4444');
+        f.week = Math.min(3, f.week + 1);
+        showBanner('TOUGH LOSS!', 'HEAD BACK TO FRONT OFFICE TO MAKE TRADES', 2.8, '#f87171');
     }
+    persistFranchiseProgress();
     setTimeout(() => openFranchiseHub(), 2600);
+}
+
+
+function updateHUD() {
+    document.getElementById('hudHomeScore').textContent = state.homeScore;
+    document.getElementById('hudAwayScore').textContent = state.awayScore;
+
+
+    if (state.gameMode === 'ONE_V_ONE') {
+        document.getElementById('hudHomeAbbr').textContent = 'WR';
+        document.getElementById('hudAwayAbbr').textContent = 'DB';
+        document.getElementById('hudHomeScore').textContent = state.oneVOneScore.wr;
+        document.getElementById('hudAwayScore').textContent = state.oneVOneScore.db;
+        document.getElementById('hudClock').textContent = '1V1 ARENA';
+        document.getElementById('hudDownDist').textContent = 'WR VS DB';
+        document.getElementById('hudBallSpot').textContent = 'BEAT DB & CALL BALL';
+        return;
+    }
+
+
+    if (state.gameMode === 'PRACTICE') {
+        document.getElementById('hudClock').textContent = 'CAMP LAB';
+        document.getElementById('hudDownDist').textContent = `REPS: ${state.practiceStats.reps}`;
+        document.getElementById('hudBallSpot').textContent = `${state.practiceStats.yds} YDS | ${state.practiceStats.tds} TDS`;
+        return;
+    }
+
+
+    const mins = Math.floor(state.clock / 60);
+    const secs = Math.floor(state.clock % 60);
+    document.getElementById('hudClock').textContent = `Q${state.quarter} ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+
+    const goalToGo = state.firstDownLine <= FIELD.OPP_EZ;
+    document.getElementById('hudDownDist').textContent = `${ordinal(state.down).toUpperCase()} & ${goalToGo ? 'GOAL' : state.toGo}`;
+
+
+    const relYard = Math.round(110 - state.los);
+    const spotStr = relYard === 50 ? 'MIDFIELD 50' : (relYard < 50 ? `OWN ${relYard} YD LINE` : `OPP ${100 - relYard} YD LINE`);
+    document.getElementById('hudBallSpot').textContent = spotStr;
 }
 
 
@@ -4846,49 +4423,33 @@ function syncControlBars() {
     document.getElementById('airControls').classList.toggle('hidden', state.phase !== 'BALL_IN_AIR');
     document.getElementById('runnerControls').classList.toggle('hidden', state.phase !== 'RUN_AFTER_CATCH');
     document.getElementById('oneVOneControls').classList.toggle('hidden', state.phase !== 'WR_ROUTE_1V1');
-    document.getElementById('practiceControls').classList.toggle('hidden', state.gameMode !== 'PRACTICE');
+    document.getElementById('practiceControls').classList.toggle('hidden', !(state.gameMode === 'PRACTICE' && state.phase === 'PRE_SNAP'));
+    document.getElementById('playNameBadge').textContent = state.gameMode === 'ONE_V_ONE' ? '1V1 ISO ROUTE' : PLAYS[state.playIdx].name;
 }
 
 
-function syncControlBars() {
-    document.getElementById('preSnapControls').classList.toggle('hidden', state.phase !== 'PRE_SNAP');
-    document.getElementById('dropbackControls').classList.toggle('hidden', state.phase !== 'DROPBACK');
-    document.getElementById('airControls').classList.toggle('hidden', state.phase !== 'BALL_IN_AIR');
-    document.getElementById('runnerControls').classList.toggle('hidden', state.phase !== 'RUN_AFTER_CATCH');
-}
-
-
-function ordinal(n) {
-    return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`;
-}
-
-
-// ============================================================================
-// INPUT HANDLERS & RESPONSIVE RESIZE LOOP
-// ============================================================================
-function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width;
-    canvas.height = rect.height;
-}
-
-
-window.addEventListener('resize', resizeCanvas);
-
-
+// Canvas mouse/touch aim & throw
 canvas.addEventListener('mousemove', e => {
     const rect = canvas.getBoundingClientRect();
-    state.mouseYardX = pxToYardX(e.clientX - rect.left);
-    state.mouseYardY = pxToYardY(e.clientY - rect.top);
+    const pt = screenToYard(e.clientX - rect.left, e.clientY - rect.top);
+    state.mouseYardX = pt.x;
+    state.mouseYardY = pt.y;
 });
 
 
 canvas.addEventListener('mousedown', e => {
     const rect = canvas.getBoundingClientRect();
-    const yx = pxToYardX(e.clientX - rect.left);
-    const yy = pxToYardY(e.clientY - rect.top);
-    if (state.phase === 'DROPBACK') {
-        throwPass(yx, yy);
+    const pt = screenToYard(e.clientX - rect.left, e.clientY - rect.top);
+    state.mouseYardX = pt.x;
+    state.mouseYardY = pt.y;
+
+
+    if (state.phase === 'PRE_SNAP') {
+        snapBall();
+    } else if (state.phase === 'DROPBACK') {
+        throwPass(pt.x, pt.y);
+    } else if (state.phase === 'WR_ROUTE_1V1') {
+        callForBallOneVOne();
     } else if (state.phase === 'BALL_IN_AIR') {
         startCatchHold();
     }
@@ -4903,56 +4464,55 @@ canvas.addEventListener('mouseup', () => {
 
 
 canvas.addEventListener('touchstart', e => {
-    if (e.touches.length === 0) return;
-    const rect = canvas.getBoundingClientRect();
-    const touch = e.touches[0];
-    const yx = pxToYardX(touch.clientX - rect.left);
-    const yy = pxToYardY(touch.clientY - rect.top);
-    state.mouseYardX = yx;
-    state.mouseYardY = yy;
-    if (state.phase === 'DROPBACK') {
-        throwPass(yx, yy);
-    } else if (state.phase === 'BALL_IN_AIR') {
-        startCatchHold();
+    if (e.touches.length > 0) {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches[0];
+        const pt = screenToYard(t.clientX - rect.left, t.clientY - rect.top);
+        state.mouseYardX = pt.x;
+        state.mouseYardY = pt.y;
+
+
+        if (state.phase === 'PRE_SNAP') snapBall();
+        else if (state.phase === 'DROPBACK') throwPass(pt.x, pt.y);
+        else if (state.phase === 'WR_ROUTE_1V1') callForBallOneVOne();
+        else if (state.phase === 'BALL_IN_AIR') startCatchHold();
     }
 }, { passive: true });
 
 
 canvas.addEventListener('touchend', () => {
-    if (state.phase === 'BALL_IN_AIR') {
-        releaseCatchHold();
-    }
+    if (state.phase === 'BALL_IN_AIR') releaseCatchHold();
 });
 
 
+// Keyboard Controls
 window.addEventListener('keydown', e => {
     state.keys[e.code] = true;
-    if (state.phase === 'MAIN_MENU') {
-        if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); cycleMenuMode(-1); }
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); cycleMenuMode(1); }
-        if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); launchPrimaryMenuCard(); }
-        return;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+        e.preventDefault();
     }
-    if (state.gameMode === 'PRACTICE' && e.code === 'KeyX') {
+
+
+    if (e.code === 'Space') {
+        if (state.phase === 'PRE_SNAP') snapBall();
+        else if (state.phase === 'WR_ROUTE_1V1') callForBallOneVOne();
+        else if (state.phase === 'BALL_IN_AIR') startCatchHold();
+        else if (state.phase === 'RUN_AFTER_CATCH') triggerRunnerMove('HURDLE');
+    } else if (e.code === 'KeyR' && state.phase === 'PRE_SNAP') {
+        cycleAudible();
+    } else if (e.code === 'KeyX' && state.gameMode === 'PRACTICE') {
         setupPlay();
-        return;
-    }
-    if (state.phase === 'PRE_SNAP') {
-        if (e.code === 'Space') { e.preventDefault(); snapBall(); }
-        if (e.code === 'KeyR') cycleAudible();
-    } else if (state.phase === 'WR_ROUTE_1V1') {
-        if (e.code === 'Space') { e.preventDefault(); callForBallOneVOne(); }
-        if (e.code === 'KeyE') triggerOneVOneCut();
-    } else if (state.phase === 'DROPBACK') {
-        if (e.code === 'KeyE') qbScramble();
-    } else if (state.phase === 'BALL_IN_AIR') {
-        if (e.code === 'Space') { e.preventDefault(); startCatchHold(); }
-    } else if (state.phase === 'RUN_AFTER_CATCH') {
-        if (e.code === 'Space') { e.preventDefault(); triggerRunnerMove('HURDLE'); }
-        if (e.code === 'KeyT') triggerRunnerMove('TRUCK');
-        if (e.code === 'KeyF') triggerRunnerMove('STIFFARM');
-        if (e.code === 'KeyE') triggerRunnerMove('SPIN');
-        if (e.code === 'KeyQ') triggerRunnerMove('DIVE');
+    } else if (e.code === 'KeyE') {
+        if (state.phase === 'DROPBACK') qbScramble();
+        else if (state.phase === 'WR_ROUTE_1V1') triggerOneVOneCut();
+        else if (state.phase === 'RUN_AFTER_CATCH') triggerRunnerMove('SPIN');
+    } else if (e.code === 'KeyT' && state.phase === 'RUN_AFTER_CATCH') {
+        triggerRunnerMove('TRUCK');
+    } else if (e.code === 'KeyF' && state.phase === 'RUN_AFTER_CATCH') {
+        triggerRunnerMove('STIFFARM');
+    } else if (e.code === 'KeyQ' && state.phase === 'RUN_AFTER_CATCH') {
+        triggerRunnerMove('DIVE');
     }
 });
 
@@ -4965,26 +4525,21 @@ window.addEventListener('keyup', e => {
 });
 
 
-let lastTime = 0;
-function gameLoop(timestamp) {
-    const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
-    lastTime = timestamp;
-
-
-    if (!['MAIN_MENU', 'TEAM_SELECT', 'FRANCHISE_HUB'].includes(state.phase)) {
-        update(dt);
-        draw();
-    }
-    requestAnimationFrame(gameLoop);
+// Main 60FPS Game Loop
+let lastTime = performance.now();
+function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
 }
 
 
-window.onload = function () {
-    resizeCanvas();
-    initTeamSelectUI();
-    selectMenuMode('QUICK_PLAY');
-    requestAnimationFrame(gameLoop);
-};
+initTeamSelectUI();
+selectMenuMode('QUICK_PLAY');
+openMainMenu();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
