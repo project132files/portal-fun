@@ -50,9 +50,53 @@
             background: #475569;
             border-radius: 9999px;
         }
+
+        #bootLoader { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(circle at 50% 35%,#254b2d 0%,#07130c 58%,#020503 100%); color:#fff; }
+        #bootLoader.hidden { display:none; }
+        .boot-card { width:min(900px,94vw); text-align:center; padding:24px; }
+        .boot-art { height:min(52vh,430px); min-height:250px; position:relative; overflow:hidden; border:3px solid #d6b45a; border-radius:18px; background:linear-gradient(180deg,#172b1c,#315a32 58%,#102315); box-shadow:0 18px 70px #000b; }
+        .boot-lights { position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 9%,#ffffff08 9.2% 9.5%),linear-gradient(180deg,#ffffff18,transparent 45%); }
+        .boot-yard { position:absolute; left:0; right:0; bottom:0; height:24%; background:repeating-linear-gradient(90deg,#ffffff22 0 2px,transparent 2px 12%); border-top:3px solid #ffffff55; }
+        .boot-player { position:absolute; bottom:15%; width:150px; height:260px; filter:drop-shadow(0 12px 7px #0009); }
+        .boot-player .helmet { position:absolute; top:0; left:25px; width:100px; height:84px; border:8px solid #111; border-radius:48% 48% 42% 42%; background:#f4f1df; }
+        .boot-player .helmet:after { content:''; position:absolute; right:-17px; top:43px; width:60px; height:8px; background:#ddd; border:3px solid #111; border-radius:8px; }
+        .boot-player .body { position:absolute; top:77px; left:18px; width:116px; height:125px; border:7px solid #111; border-radius:28px 28px 14px 14px; background:linear-gradient(90deg,#174b2a 0 17%,#d6b45a 17% 22%,#174b2a 22% 78%,#d6b45a 78% 83%,#174b2a 83%); }
+        .boot-player .num { position:absolute; inset:28px 0 auto; color:#fff; font:900 48px Inter,sans-serif; text-shadow:2px 3px #111; }
+        .boot-player .legs { position:absolute; top:185px; left:29px; width:95px; height:65px; border-left:22px solid #d6b45a; border-right:22px solid #d6b45a; transform:skew(-12deg); }
+        .boot-player.one { left:22%; transform:rotate(-18deg) scale(1.02); }
+        .boot-player.two { right:20%; transform:rotate(32deg) scale(.94); }
+        .boot-player.one .helmet { background:#c8102e; border-color:#fff; }
+        .boot-player.one .body { background:linear-gradient(90deg,#00338d 0 17%,#c8102e 17% 22%,#00338d 22% 78%,#c8102e 78% 83%,#00338d 83%); }
+        .boot-player.one .legs { border-color:#fff; }
+        .boot-player.two .helmet { background:#777; }
+        .boot-player.two .body { background:linear-gradient(90deg,#333 0 17%,#ddd 17% 22%,#333 22% 78%,#ddd 78% 83%,#333 83%); }
+        .boot-player.two .legs { border-color:#333; }
+        .boot-player.one:after { content:''; position:absolute; right:-42px; top:105px; width:72px; height:16px; background:#c8102e; border:4px solid #111; border-radius:12px; transform:rotate(-42deg); transform-origin:left center; }
+        .boot-juke { position:absolute; left:39%; bottom:20%; width:80px; height:80px; border:8px solid #d6a879; border-top-color:transparent; border-radius:50%; transform:rotate(35deg); opacity:.95; }
+        .boot-headtap { position:absolute; right:22%; top:20%; width:85px; height:13px; border-radius:10px; background:#d6a879; transform:rotate(-25deg); box-shadow:0 0 0 4px #111; }
+        .boot-title { font:900 clamp(20px,4vw,38px) Inter,sans-serif; letter-spacing:.08em; text-shadow:0 4px #000; margin:18px 0 8px; }
+        .boot-sub { color:#cbd5e1; font:700 11px 'Press Start 2P',monospace; }
+        .boot-track { width:min(440px,80vw); height:10px; margin:20px auto 0; border:1px solid #d6b45a; background:#07130c; border-radius:99px; overflow:hidden; }
+        #bootProgress { height:100%; width:0%; background:linear-gradient(90deg,#eab308,#4ade80); transition:width .12s linear; }
+
     </style>
 </head>
 <body class="w-screen h-screen flex flex-col bg-slate-950">
+
+    <div id="bootLoader" role="status" aria-live="polite">
+      <div class="boot-card">
+        <div class="boot-art">
+          <div class="boot-lights"></div><div class="boot-yard"></div>
+          <div class="boot-player one"><div class="helmet"></div><div class="body"><div class="num">17</div></div><div class="legs"></div></div>
+          <div class="boot-player two"><div class="helmet"></div><div class="body"><div class="num">?</div></div><div class="legs"></div></div>
+          <div class="boot-juke"></div>
+        </div>
+        <div class="boot-title">RETRO BOWL '27</div>
+        <div class="boot-sub" id="bootStatus">LOADING GAME SYSTEMS...</div>
+        <div class="boot-track"><div id="bootProgress"></div></div>
+      </div>
+    </div>
+
 
 
     <!-- TOP SCOREBOARD HUD -->
@@ -85,6 +129,8 @@
             <button onclick="openMainMenu()" class="btn-retro bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold px-3 py-2 rounded-lg border border-slate-500">
                 MENU
             </button>
+            <button id="rtgSaveBtn" onclick="saveRoadToGloryCode()" class="hidden btn-retro bg-sky-700 hover:bg-sky-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg border border-sky-400">SAVE CODE</button>
+            <button id="rtgViewBtn" onclick="toggleRTGView()" class="hidden btn-retro bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg border border-indigo-400">FIRST PERSON</button>
             <button id="hudTeamsBtn" onclick="openTeamSelect()" class="btn-retro bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg border border-slate-500">
                 TEAMS
             </button>
@@ -150,6 +196,10 @@
                         <button onclick="selectMenuMode('PRACTICE')" id="rail_PRACTICE" title="Training Camp"
                                 class="menu-rail-btn w-11 h-11 rounded-xl flex items-center justify-center text-lg transition-all text-slate-400 hover:text-white hover:bg-white/10">
                             🎯
+                        </button>
+                        <button onclick="openRoadToGlorySetup()" id="rail_RTG" title="Road to Glory"
+                                class="menu-rail-btn w-11 h-11 rounded-xl flex items-center justify-center text-lg transition-all text-amber-300 hover:text-white hover:bg-white/10">
+                            ⭐
                         </button>
                     </nav>
 
@@ -284,9 +334,9 @@
                         <div id="franRecordBadge" class="bg-slate-800 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-black text-emerald-400">
                             RECORD: 0-0 | WEEK 1
                         </div>
-                        <button onclick="openMainMenu()" class="btn-retro bg-slate-700 hover:bg-slate-600 text-white text-xs font-black px-3 py-2 rounded-lg">
-                            MAIN MENU
-                        </button>
+                        <button onclick="saveFranchiseCode()" class="btn-retro bg-sky-700 hover:bg-sky-600 text-white text-xs font-black px-3 py-2 rounded-lg">SAVE CODE</button>
+                        <button onclick="loadFranchiseCode()" class="btn-retro bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-black px-3 py-2 rounded-lg">LOAD CODE</button>
+                        <button onclick="openMainMenu()" class="btn-retro bg-slate-700 hover:bg-slate-600 text-white text-xs font-black px-3 py-2 rounded-lg">MAIN MENU</button>
                     </div>
                 </div>
 
@@ -511,6 +561,34 @@
             </div>
         </div>
 
+
+        <!-- ROAD TO GLORY PLAYER CREATION -->
+        <div id="rtgSetupModal" class="hidden absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-2xl bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 md:p-7 shadow-2xl">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <div class="text-[10px] font-black tracking-widest text-amber-400">YOUR CAREER STARTS HERE</div>
+                        <h2 class="text-2xl md:text-3xl font-black text-white">ROAD TO GLORY</h2>
+                    </div>
+                    <button onclick="closeRoadToGlorySetup()" class="text-slate-300 hover:text-white text-2xl">✕</button>
+                </div>
+                <label class="block text-xs font-black text-slate-400 mb-1">PLAYER NAME</label>
+                <input id="rtgPlayerName" maxlength="18" value="My Player" class="w-full mb-4 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white font-bold">
+                <label class="block text-xs font-black text-slate-400 mb-1">POSITION</label>
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <button onclick="chooseRTGPosition('RB')" id="rtgPosRB" class="bg-amber-500 text-slate-950 font-black py-4 rounded-xl border-2 border-amber-300">RB</button>
+                    <button onclick="chooseRTGPosition('WR')" id="rtgPosWR" class="bg-slate-800 text-white font-black py-4 rounded-xl border-2 border-slate-600">WR</button>
+                    <button onclick="chooseRTGPosition('QB')" id="rtgPosQB" class="bg-slate-800 text-white font-black py-4 rounded-xl border-2 border-slate-600">QB</button>
+                </div>
+                <label class="block text-xs font-black text-slate-400 mb-1">TEAM</label>
+                <select id="rtgTeamSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white font-bold mb-5"></select>
+                <button onclick="startRoadToGlory()" class="w-full btn-retro bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl">START MY CAREER ▶</button>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <button onclick="saveRoadToGloryCode()" class="bg-sky-700 hover:bg-sky-600 text-white font-black text-xs py-2.5 rounded-lg">GET RTG SAVE CODE</button>
+                    <button onclick="loadRoadToGloryCode()" class="bg-slate-700 hover:bg-slate-600 text-white font-black text-xs py-2.5 rounded-lg">LOAD RTG SAVE CODE</button>
+                </div>
+            </div>
+        </div>
 
         <!-- 4TH DOWN DECISION MODAL -->
         <div id="fourthDownModal" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1109,8 +1187,12 @@ const ctx = canvas.getContext('2d');
 
 
 const state = {
-    gameMode: 'QUICK_PLAY', // QUICK_PLAY, ONE_V_ONE, PRACTICE, FRANCHISE
+    gameMode: 'QUICK_PLAY', // QUICK_PLAY, ONE_V_ONE, PRACTICE, FRANCHISE, ROAD_TO_GLORY
     menuSelectedMode: 'QUICK_PLAY',
+    rtgPosition: 'RB',
+    rtgPlayerName: 'My Player',
+    rtgFirstPerson: false,
+    rtgCareer: { games: 0, yards: 0, touchdowns: 0, level: 1 },
     xp: 600,
     level: 1,
     oneVOneScore: { wr: 0, db: 0 },
@@ -1133,6 +1215,7 @@ const state = {
     cameraX: 78,
     mouseYardX: 70,
     mouseYardY: 21.5,
+    passStyle: 'LOB',
     keys: {},
     offense: [],
     defense: [],
@@ -1524,6 +1607,134 @@ function launchSecondaryMenuCard() {
 }
 
 
+function openRoadToGlorySetup() {
+    document.getElementById('mainMenuModal').classList.add('hidden');
+    document.getElementById('rtgSetupModal').classList.remove('hidden');
+    const select = document.getElementById('rtgTeamSelect');
+    if (!select.options.length) {
+        Object.keys(TEAMS).forEach(code => {
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = `${TEAMS[code].city} ${TEAMS[code].name}`;
+            select.appendChild(option);
+        });
+    }
+    select.value = state.homeCode;
+    chooseRTGPosition(state.rtgPosition);
+}
+function closeRoadToGlorySetup() {
+    document.getElementById('rtgSetupModal').classList.add('hidden');
+    document.getElementById('mainMenuModal').classList.remove('hidden');
+}
+function chooseRTGPosition(pos) {
+    state.rtgPosition = pos;
+    ['RB','WR','QB'].forEach(p => {
+        const b = document.getElementById('rtgPos'+p);
+        b.className = p === pos
+            ? 'bg-amber-500 text-slate-950 font-black py-4 rounded-xl border-2 border-amber-300'
+            : 'bg-slate-800 text-white font-black py-4 rounded-xl border-2 border-slate-600';
+    });
+}
+function startRoadToGlory() {
+    state.rtgPlayerName = (document.getElementById('rtgPlayerName').value || 'My Player').trim().slice(0,18);
+    state.homeCode = document.getElementById('rtgTeamSelect').value;
+    const teamCodes = Object.keys(TEAMS);
+    state.awayCode = teamCodes[(teamCodes.indexOf(state.homeCode) + 7) % teamCodes.length];
+    state.gameMode = 'ROAD_TO_GLORY';
+    state.rtgFirstPerson = false;
+    state.difficulty = document.getElementById('difficultySelect').value;
+    state.homeScore = 0; state.awayScore = 0; state.quarter = 1; state.clock = 120;
+    state.down = 1; state.toGo = 10; state.los = 85; state.firstDownLine = 75;
+    state.stats = { passYds: 0, rushYds: 0, tds: 0, sacks: 0 };
+    document.getElementById('rtgSetupModal').classList.add('hidden');
+    document.getElementById('mainMenuModal').classList.add('hidden');
+    document.getElementById('teamSelectModal').classList.add('hidden');
+    document.getElementById('franchiseModal').classList.add('hidden');
+    document.getElementById('scoreboardHud').classList.remove('hidden');
+    document.getElementById('controlsHud').classList.remove('hidden');
+    document.getElementById('hudTeamsBtn').classList.add('hidden');
+    document.getElementById('rtgViewBtn').classList.remove('hidden');
+    document.getElementById('rtgSaveBtn').classList.remove('hidden');
+    document.getElementById('hudHomeAbbr').textContent = state.homeCode;
+    document.getElementById('hudAwayAbbr').textContent = state.awayCode;
+    state.playIdx = state.rtgPosition === 'RB' ? PLAYS.findIndex(p => p.isRun) : 0;
+    if (state.playIdx < 0) state.playIdx = 0;
+    setupPlay();
+    showBanner(`ROAD TO GLORY: ${state.rtgPosition}`, `${state.rtgPlayerName.toUpperCase()} — YOU CONTROL YOUR PLAYER`, 2.2, '#facc15');
+}
+function toggleRTGView() {
+    if (state.gameMode !== 'ROAD_TO_GLORY') return;
+    state.rtgFirstPerson = !state.rtgFirstPerson;
+    document.getElementById('rtgViewBtn').textContent = state.rtgFirstPerson ? 'THIRD PERSON' : 'FIRST PERSON';
+}
+function getRTGPlayer() {
+    if (state.gameMode !== 'ROAD_TO_GLORY') return null;
+    if (state.rtgPosition === 'QB') return state.offense.find(p => p.role === 'QB');
+    if (state.rtgPosition === 'RB') return state.offense.find(p => p.role === 'RB');
+    return state.offense.find(p => p.role === 'WR1');
+}
+
+
+function encodeCareerSave(payload) {
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let binary = '';
+    bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function decodeCareerSave(code, prefix) {
+    const clean = (code || '').trim();
+    if (!clean.startsWith(prefix + ':')) throw new Error('That save code is not the right type.');
+    let raw = clean.slice(prefix.length + 1).replace(/-/g, '+').replace(/_/g, '/');
+    raw += '='.repeat((4 - raw.length % 4) % 4);
+    const binary = atob(raw);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+}
+function saveRoadToGloryCode() {
+    const payload = { version: 1, name: state.rtgPlayerName, position: state.rtgPosition, team: state.homeCode,
+        career: state.rtgCareer, level: state.level, xp: state.xp, difficulty: state.difficulty };
+    const code = 'RTG1:' + encodeCareerSave(payload);
+    window.prompt('Copy your Road to Glory save code. Keep it somewhere safe:', code);
+}
+function loadRoadToGloryCode() {
+    const code = window.prompt('Paste your Road to Glory save code:');
+    if (!code) return;
+    try {
+        const data = decodeCareerSave(code, 'RTG1');
+        if (!['RB','WR','QB'].includes(data.position) || !TEAMS[data.team] || !data.career) throw new Error('Save data is incomplete.');
+        state.rtgPlayerName = String(data.name || 'My Player').slice(0,18);
+        state.rtgPosition = data.position;
+        state.homeCode = data.team;
+        state.rtgCareer = { games: Number(data.career.games)||0, yards: Number(data.career.yards)||0, touchdowns: Number(data.career.touchdowns)||0, level: Number(data.career.level)||1 };
+        state.level = Number(data.level)||1; state.xp = Number(data.xp)||0; state.difficulty = data.difficulty || 'PRO';
+        document.getElementById('rtgPlayerName').value = state.rtgPlayerName;
+        document.getElementById('rtgTeamSelect').value = state.homeCode;
+        chooseRTGPosition(state.rtgPosition);
+        alert('Road to Glory save loaded! Press START MY CAREER to continue.');
+    } catch (err) { alert('Could not load that Road to Glory code: ' + err.message); }
+}
+function saveFranchiseCode() {
+    if (!state.franchise) { alert('Create a franchise first.'); return; }
+    const f = JSON.parse(JSON.stringify(state.franchise));
+    const payload = { version: 1, franchise: f };
+    const code = 'FRAN1:' + encodeCareerSave(payload);
+    window.prompt('Copy your Franchise save code. Keep it somewhere safe:', code);
+}
+function loadFranchiseCode() {
+    const code = window.prompt('Paste your Franchise save code:');
+    if (!code) return;
+    try {
+        const data = decodeCareerSave(code, 'FRAN1');
+        const f = data.franchise;
+        if (!f || !Array.isArray(f.roster) || !f.city || !f.name) throw new Error('Save data is incomplete.');
+        state.franchise = f;
+        TEAMS.CUSTOM = { city:f.city, name:f.name, primary:f.primary, secondary:f.secondary, helmet:f.primary, pants:'#ffffff', ovr:82, roster:JSON.parse(JSON.stringify(f.roster)) };
+        state.homeCode = 'CUSTOM';
+        renderFranchiseHub();
+        alert('Franchise save loaded!');
+    } catch (err) { alert('Could not load that Franchise code: ' + err.message); }
+}
+
 function openMainMenu() {
     state.phase = 'MAIN_MENU';
     document.getElementById('mainMenuModal').classList.remove('hidden');
@@ -1532,6 +1743,9 @@ function openMainMenu() {
     document.getElementById('fourthDownModal').classList.add('hidden');
     document.getElementById('scoreboardHud').classList.add('hidden');
     document.getElementById('controlsHud').classList.add('hidden');
+    document.getElementById('rtgViewBtn').classList.add('hidden');
+    document.getElementById('rtgSaveBtn').classList.add('hidden');
+    document.getElementById('rtgSetupModal').classList.add('hidden');
     if (state.franchise) {
         document.getElementById('menuFranchiseStatus').textContent =
             `${state.franchise.city.toUpperCase()} {state.franchise.wins}-${state.franchise.losses})`;
@@ -1560,15 +1774,17 @@ function startOneVOneMode() {
 
 
 function callForBallOneVOne() {
-    if (state.gameMode !== 'ONE_V_ONE' || state.phase !== 'WR_ROUTE_1V1') return;
+    if (!['ONE_V_ONE','ROAD_TO_GLORY'].includes(state.gameMode) || state.phase !== 'WR_ROUTE_1V1') return;
     const qb = state.offense[0];
-    const wr = state.offense[1];
-    // Lead the WR slightly downfield in the direction they are moving
+    const wr = state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer() : state.offense[1];
+    if (!wr) return;
+    // Lead the controlled receiver slightly downfield in the direction they are moving
     const leadX = Math.max(FIELD.OPP_EZ + 0.5, wr.x - 3.6 + (wr.vx || 0) * 0.28);
     const leadY = Math.max(1.5, Math.min(41.5, wr.y + (wr.vy || 0) * 0.28));
 
 
     sfx.throwBall();
+    showBanner(bullet ? 'BULLET PASS!' : 'LOB PASS!', bullet ? 'FAST, LOW THROW — RELEASE SHIFT FOR A LOB' : 'HIGH-ARC THROW — HOLD SHIFT FOR A BULLET', 0.75, bullet ? '#38bdf8' : '#facc15');
     qb.throwAnimTimer = 0.45;
     state.phase = 'BALL_IN_AIR';
     state.carrier = null;
@@ -1602,8 +1818,8 @@ function callForBallOneVOne() {
 
 
 function triggerOneVOneCut() {
-    if (state.gameMode !== 'ONE_V_ONE' || state.phase !== 'WR_ROUTE_1V1') return;
-    const wr = state.offense[1];
+    if (!['ONE_V_ONE','ROAD_TO_GLORY'].includes(state.gameMode) || state.phase !== 'WR_ROUTE_1V1') return;
+    const wr = state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer() : state.offense[1];
     const db = state.defense[0];
     if (!wr || !db || (wr.cutBurstTimer || 0) > 0) return;
 
@@ -1978,6 +2194,13 @@ function setupPlay() {
     state.ball.bounces = 0;
 
 
+    if (state.gameMode === 'ROAD_TO_GLORY') {
+        const rtg = getRTGPlayer();
+        if (rtg) {
+            rtg.attrs = { ...rtg.attrs, name: state.rtgPlayerName };
+            rtg.isRTGPlayer = true;
+        }
+    }
     updateHUD();
     syncControlBars();
 }
@@ -2010,6 +2233,13 @@ function snapBall() {
     const qb = state.offense[0];
     const rb = state.offense[1];
 
+    if (state.gameMode === 'ROAD_TO_GLORY' && (state.rtgPosition === 'WR' || (state.rtgPosition === 'RB' && !play.isRun))) {
+        state.phase = 'WR_ROUTE_1V1';
+        state.carrier = null;
+        showBanner(state.rtgPosition === 'RB' ? 'RUN YOUR RB ROUTE!' : 'RUN YOUR ROUTE!', 'MOVE WITH WASD / ARROWS — PRESS SPACE TO CALL FOR THE PASS', 1.5, '#38bdf8');
+        syncControlBars();
+        return;
+    }
 
     if (play.isRun) {
         state.phase = 'RUN_AFTER_CATCH';
@@ -2038,7 +2268,7 @@ function qbScramble() {
 }
 
 
-function throwPass(targetX, targetY) {
+function throwPass(targetX, targetY, bullet = false) {
     if (state.phase !== 'DROPBACK') return;
     const qb = state.offense[0];
     if (qb.x <= state.los - 0.15) {
@@ -2065,8 +2295,9 @@ function throwPass(targetX, targetY) {
     const aimY = Math.max(0.2, Math.min(42.8, clampedY + (Math.random() - 0.5) * maxScatter));
 
 
+    const passType = (bullet || state.keys['ShiftLeft'] || state.keys['ShiftRight'] || state.passStyle === 'BULLET') ? 'BULLET' : 'LOB';
     const throwPower = 16.5 + ((qb.attrs.thp || 85) - 75) * 0.28;
-    const dur = Math.max(0.28, Math.min(1.45, dist / throwPower));
+    const dur = Math.max(0.22, Math.min(1.65, dist / (passType === 'BULLET' ? throwPower * 1.48 : throwPower * 0.76)));
 
 
     // Find closest eligible receiver to target spot
@@ -2105,6 +2336,9 @@ function throwPass(targetX, targetY) {
         targetY: aimY,
         t: 0,
         duration: dur,
+        passType,
+        arcHeight: passType === 'BULLET' ? Math.max(1.0, Math.min(2.0, dist * 0.035)) : Math.max(3.2, Math.min(9.0, dist * 0.105)),
+        spinRate: passType === 'BULLET' ? 78 : 58,
         targetReceiver: bestWR,
         pursuingDefender: bestDB,
         bouncing: false,
@@ -2137,7 +2371,8 @@ function updateCatchMeterZones() {
     // Closer defender = smaller green zone!
     const contestRatio = Math.max(0, Math.min(1, (sep - 0.8) / 5.5));
     const cthBonus = ((wr.attrs.cth || 85) - 80) * 0.004;
-    const greenWidth = Math.max(0.08, Math.min(0.28, 0.09 + contestRatio * 0.16 + cthBonus));
+    const citBonus = ((wr.attrs.cit || wr.attrs.cth || 80) - 80) * 0.0018;
+    const greenWidth = Math.max(0.07, Math.min(0.32, 0.09 + contestRatio * 0.16 + cthBonus + citBonus));
 
 
     state.catchMeter.greenEnd = 0.80;
@@ -2373,6 +2608,10 @@ function endPlay(spotX, reason, turnover = false, td = false, incomplete = false
 
     const clampedX = incomplete ? state.los : Math.max(FIELD.OPP_EZ, Math.min(FIELD.OWN_EZ, spotX));
     const gained = incomplete ? 0 : Math.round(state.los - clampedX);
+    if (state.gameMode === 'ROAD_TO_GLORY') {
+        state.rtgCareer.yards += Math.max(0, gained);
+        if (td || clampedX <= FIELD.OPP_EZ) state.rtgCareer.touchdowns++;
+    }
     addMenuXP(td || clampedX <= FIELD.OPP_EZ ? 250 : Math.max(30, gained * 8));
 
 
@@ -2566,6 +2805,7 @@ function update(dt) {
         if (p.throwAnimTimer > 0) p.throwAnimTimer = Math.max(0, p.throwAnimTimer - dt);
         if (p.handoffTimer > 0) p.handoffTimer = Math.max(0, p.handoffTimer - dt);
         if (p.catchAnimTimer > 0 && !p.diveCatchSequence) p.catchAnimTimer = Math.max(0, p.catchAnimTimer - dt);
+        if (p.catchTurnTimer > 0) p.catchTurnTimer = Math.max(0, p.catchTurnTimer - dt);
         if (p.diveTackleTimer > 0) p.diveTackleTimer = Math.max(0, p.diveTackleTimer - dt);
         if (p.wrapTackleTimer > 0) p.wrapTackleTimer = Math.max(0, p.wrapTackleTimer - dt);
         if (p.stumbleTimer > 0) p.stumbleTimer = Math.max(0, p.stumbleTimer - dt);
@@ -2596,11 +2836,13 @@ function update(dt) {
 
 
     // Smooth camera tracking
-    const focusX = state.carrier
-        ? state.carrier.x
-        : (state.phase === 'WR_ROUTE_1V1' && state.offense[1]
-            ? state.offense[1].x
-            : (state.phase === 'BALL_IN_AIR' ? state.ball.x : state.los));
+    const rtgFocus = state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer() : null;
+    const focusX = rtgFocus
+        ? rtgFocus.x
+        : (state.carrier ? state.carrier.x
+        : (state.phase === 'WR_ROUTE_1V1' && (state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer() : state.offense[1])
+            ? (state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer().x : state.offense[1].x)
+            : (state.phase === 'BALL_IN_AIR' ? state.ball.x : state.los)));
     state.cameraX += ((focusX - 6) - state.cameraX) * Math.min(1, dt * 6.5);
 
 
@@ -2609,8 +2851,9 @@ function update(dt) {
 
     // 1A-1V1. USER-CONTROLLED WR ROUTE RUNNING VS SHADOW DB
     if (state.phase === 'WR_ROUTE_1V1') {
-        const wr = state.offense[1];
-        const db = state.defense[0];
+        const wr = state.gameMode === 'ROAD_TO_GLORY' ? getRTGPlayer() : state.offense[1];
+        const db = state.defense.find(d => d.coverRole === wr?.role) || state.defense[0];
+        if (!wr) return;
         if (wr.cutBurstTimer > 0) wr.cutBurstTimer = Math.max(0, wr.cutBurstTimer - dt);
 
 
@@ -2624,8 +2867,10 @@ function update(dt) {
         const wrSpd = 6.8 + ((wr.attrs.spd || 90) - 75) * 0.18 + (wr.cutBurstTimer > 0 ? 1.4 : 0);
         if (moveX !== 0 || moveY !== 0) {
             const len = Math.hypot(moveX, moveY);
-            wr.vx = (moveX / len) * wrSpd;
-            wr.vy = (moveY / len) * wrSpd;
+            const targetVX = (moveX / len) * wrSpd, targetVY = (moveY / len) * wrSpd;
+            const accelStep = Math.min(1, dt * (3.0 + wrAccel * 5.0));
+            wr.vx += (targetVX - (wr.vx || 0)) * accelStep;
+            wr.vy += (targetVY - (wr.vy || 0)) * accelStep;
             wr.x = Math.max(FIELD.OPP_EZ + 0.5, Math.min(state.los + 0.5, wr.x + wr.vx * dt));
             wr.y = Math.max(1.2, Math.min(41.8, wr.y + wr.vy * dt));
             wr.anim += dt * 15;
@@ -2634,6 +2879,25 @@ function update(dt) {
             wr.vy = 0;
         }
 
+
+        // In Road to Glory, the rest of the eligible receivers run their own called routes.
+        if (state.gameMode === 'ROAD_TO_GLORY') {
+            state.offense.forEach(teammate => {
+                if (teammate === wr || !teammate.waypoints || teammate.blocker) return;
+                const wp = teammate.waypoints[teammate.wpIdx || 0];
+                if (!wp) return;
+                const dx = wp.x - teammate.x, dy = wp.y - teammate.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0.35) {
+                    const speed = 5.8 + ((teammate.attrs.spd || 82) - 75) * 0.10;
+                    teammate.vx = dx / dist * speed; teammate.vy = dy / dist * speed;
+                    teammate.x += teammate.vx * dt; teammate.y += teammate.vy * dt; teammate.anim += dt * 12;
+                } else {
+                    teammate.wpIdx = (teammate.wpIdx || 0) + 1;
+                    teammate.vx = 0; teammate.vy = 0;
+                }
+            });
+        }
 
         // Shadow DB coverage AI
         if (db) {
@@ -2645,7 +2909,8 @@ function update(dt) {
                 const dx = tx - db.x;
                 const dy = ty - db.y;
                 const dist = Math.hypot(dx, dy);
-                const dbSpd = (6.5 + ((db.attrs.spd || 88) - 75) * 0.16) * diff.defSpd;
+                const coverage = ((db.attrs.mcv || 75) + (db.attrs.zcv || 75)) * 0.5;
+                const dbSpd = (6.5 + ((db.attrs.spd || 88) - 75) * 0.16 + (coverage - 75) * 0.018) * diff.defSpd;
                 if (dist > 0.2) {
                     db.vx = (dx / dist) * dbSpd;
                     db.vy = (dy / dist) * dbSpd;
@@ -2673,8 +2938,10 @@ function update(dt) {
         if (moveX !== 0 || moveY !== 0) {
             const len = Math.hypot(moveX, moveY);
             const qbSpd = 5.4 + ((qb.attrs.spd || 80) - 70) * 0.18;
-            qb.vx = (moveX / len) * qbSpd;
-            qb.vy = (moveY / len) * qbSpd;
+            const qbAccel = Math.max(0.7, Math.min(1.8, ((qb.attrs.acc || qb.attrs.agi || 80) - 55) / 35));
+            const accelStep = Math.min(1, dt * (3.0 + qbAccel * 5.0));
+            qb.vx += ((moveX / len) * qbSpd - (qb.vx || 0)) * accelStep;
+            qb.vy += ((moveY / len) * qbSpd - (qb.vy || 0)) * accelStep;
             qb.x = Math.max(FIELD.OPP_EZ, Math.min(FIELD.OWN_EZ - 1, qb.x + qb.vx * dt));
             qb.y = Math.max(1.5, Math.min(41.5, qb.y + qb.vy * dt));
             qb.anim += dt * (10 + qbSpd * 0.6);
@@ -2699,15 +2966,20 @@ function update(dt) {
             if (o.blocker || o.role === 'QB') return;
             const wrSpd = 6.2 + ((o.attrs.spd || 85) - 70) * 0.18;
             const wrAgi = (o.attrs.agi || 85) / 85;
+            const routeAccel = Math.max(0.75, Math.min(1.7, ((o.attrs.acc || o.attrs.agi || 80) - 55) / 35));
 
 
             if (state.phase === 'BALL_IN_AIR' && o === state.ball.targetReceiver) {
+                // Receiver turns back toward the incoming pass instead of freezing in place.
+                o.catchFacingOverride = o.isHome ? 1 : -1;
+                o.catchTurnTimer = Math.max(o.catchTurnTimer || 0, 0.22);
                 const dx = state.ball.targetX - o.x;
                 const dy = state.ball.targetY - o.y;
                 const dist = Math.hypot(dx, dy);
-                if (dist > 0.25) {
-                    o.vx = (dx / dist) * (wrSpd * 1.08);
-                    o.vy = (dy / dist) * (wrSpd * 1.08);
+                if (dist > 0.12) {
+                    const approachSpeed = Math.min(wrSpd * 1.18, Math.max(2.4, dist * 2.4));
+                    o.vx = (dx / dist) * approachSpeed;
+                    o.vy = (dy / dist) * approachSpeed;
                     o.x += o.vx * dt;
                     o.y += o.vy * dt;
                     o.anim += dt * 15;
@@ -2722,8 +2994,10 @@ function update(dt) {
                 const dy = wp.y - o.y;
                 const dist = Math.hypot(dx, dy);
                 if (dist > 0.45) {
-                    o.vx = (dx / dist) * wrSpd;
-                    o.vy = (dy / dist) * wrSpd;
+                    const targetVX = (dx / dist) * wrSpd, targetVY = (dy / dist) * wrSpd;
+                    const accelStep = Math.min(1, dt * (2.8 + routeAccel * 5.2));
+                    o.vx += (targetVX - (o.vx || 0)) * accelStep;
+                    o.vy += (targetVY - (o.vy || 0)) * accelStep;
                     o.x += o.vx * dt;
                     o.y += o.vy * dt;
                     o.anim += dt * (11 + wrSpd * 0.5);
@@ -2799,8 +3073,8 @@ function update(dt) {
         const t = state.ball.t;
         state.ball.x = state.ball.startX + (state.ball.targetX - state.ball.startX) * t;
         state.ball.y = state.ball.startY + (state.ball.targetY - state.ball.startY) * t;
-        state.ball.z = 1.6 + Math.sin(t * Math.PI) * Math.max(2.6, state.ball.duration * 5.2);
-        state.ball.spinAngle += dt * 14;
+        state.ball.z = 1.0 + Math.sin(t * Math.PI) * (state.ball.arcHeight || Math.max(2.6, state.ball.duration * 5.2));
+        state.ball.spinAngle += dt * (state.ball.spinRate || 34);
 
 
         // Single closest defender tracks the thrown ball at balanced pursuit speed
@@ -3059,6 +3333,21 @@ function update(dt) {
                     }
                 }
             }
+        } else if (state.gameMode === 'ROAD_TO_GLORY' && state.rtgPosition === 'QB' && c.rtgAutoRun) {
+            // The QB remains the user's player; the caught receiver is AI-controlled and attacks the end zone.
+            let nearest = null, nearestDist = 99;
+            state.defense.forEach(d => { if (d.downed || d.stunned > 0) return; const dist = Math.hypot(d.x-c.x,d.y-c.y); if (dist < nearestDist) { nearestDist=dist; nearest=d; } });
+            let targetY = c.y;
+            if (nearest && nearestDist < 5.2) targetY = Math.max(2, Math.min(41, c.y + (c.y >= nearest.y ? 2.8 : -2.8)));
+            const dx = Math.max(-1, FIELD.OPP_EZ - c.x), dy = targetY - c.y;
+            const len = Math.hypot(dx,dy) || 1;
+            const speed = 7.6 + ((c.attrs.spd || 85) - 80) * 0.045;
+            c.vx = dx / len * speed; c.vy = dy / len * speed;
+            c.x = Math.max(FIELD.OPP_EZ - 0.2, c.x + c.vx * dt); c.y = Math.max(1.2, Math.min(41.8, c.y + c.vy * dt));
+            c.anim += dt * 15;
+            state.ball.x = c.x; state.ball.y = c.y; state.ball.z = 1.2;
+            if (c.x <= FIELD.OPP_EZ) { startTouchdownRunIn(c); return; }
+            if (c.y <= 0.6 || c.y >= 42.4) { endPlay(c.x, 'OUT OF BOUNDS'); return; }
         } else {
             // 100% Manual Player-Controlled Movement (No Auto-Run!)
             let moveX = 0;
@@ -3075,8 +3364,11 @@ function update(dt) {
                 const spinBurst = (c.moveTimer > 0 && c.moveType === 'SPIN') ? (1.1 + ((c.attrs.spm || c.attrs.elu || 84) - 75) * 0.05) : 0;
                 const truckBurst = (c.moveTimer > 0 && c.moveType === 'TRUCK') ? 0.85 : 0;
                 const baseSpd = 6.2 + (spdAttr - 70) * 0.20 + spinBurst + truckBurst;
-                c.vx = (moveX / len) * baseSpd;
-                c.vy = (moveY / len) * baseSpd;
+                const accelAttr = c.attrs.acc || c.attrs.agi || 80;
+                const accelRating = Math.max(0.65, Math.min(1.9, (accelAttr - 50) / 35));
+                const accelStep = Math.min(1, dt * (2.5 + accelRating * 6.5));
+                c.vx += ((moveX / len) * baseSpd - (c.vx || 0)) * accelStep;
+                c.vy += ((moveY / len) * baseSpd - (c.vy || 0)) * accelStep;
                 c.x = Math.min(FIELD.OWN_EZ - 0.5, c.x + c.vx * dt);
                 c.y += c.vy * dt;
                 c.anim += dt * (11 + baseSpd * 0.55);
@@ -3253,15 +3545,18 @@ function resolvePassArrival() {
 
     // Determine catch probability from Contested Catch Meter (Green 100%, Yellow 25%, Red 0%)
     let catchProb = 0;
+    const handsRating = wr ? (wr.attrs.cth || 80) : 80;
+    const contactRating = wr ? (wr.attrs.cit || 80) : 80;
+    const handsBonus = ((handsRating - 80) * 0.0035) + ((contactRating - 80) * 0.0025);
     if (state.catchMeter.result === 'GREEN') {
-        catchProb = 1.0;
+        catchProb = Math.max(0.88, Math.min(1.0, 0.96 + handsBonus));
     } else if (state.catchMeter.result === 'YELLOW') {
-        catchProb = 0.25;
+        catchProb = Math.max(0.12, Math.min(0.52, 0.25 + handsBonus));
     } else if (state.catchMeter.result === 'RED') {
-        catchProb = 0.0;
+        catchProb = Math.max(0.0, Math.min(0.12, handsBonus * 0.55));
     } else {
-        // Player never held/released meter: base contested odds
-        catchProb = dbDist < 1.3 ? 0.20 : 0.65;
+        // Catching, contact-catch, and separation ratings all matter on an unmetered catch.
+        catchProb = Math.max(0.12, Math.min(0.90, (dbDist < 1.3 ? 0.20 : 0.65) + handsBonus));
     }
 
 
@@ -3274,10 +3569,16 @@ function resolvePassArrival() {
 
 
     if (wrDist <= 2.6 && Math.random() < catchProb) {
-        // CATCH SECURED!
+        // CATCH SECURED! Receiver completes the turn, secures the ball, then turns upfield.
         sfx.catchBall();
+        wr.catchFacingOverride = null;
+        wr.catchTurnTimer = 0.28;
         const isDivingCatch = (dbDist >= 1.65 && wrDist > 1.35);
-        wr.catchAnimType = dbDist < 1.65 ? 'JUMP' : (isDivingCatch ? 'DIVE' : (bx < state.ball.startX - 10 ? 'OVER_SHOULDER' : 'HANDS'));
+        const catchRoll = Math.random();
+        const highBall = (state.ball.arcHeight || 0) > 4.5 && wr.attrs.spc >= 85;
+        wr.catchAnimType = highBall && catchRoll < 0.34 ? 'HEAD_TAP' : (dbDist < 1.65 ? 'JUMP' : (isDivingCatch ? 'DIVE' : (bx < state.ball.startX - 10 ? 'OVER_SHOULDER' : 'HANDS')));
+        wr.catchAnimVariant = 1 + Math.floor(Math.random() * 5);
+        wr.catchAnimSeed = Math.random() * Math.PI * 2;
         wr.firstTackleShield = true; // First tackle after catch is broken off
 
 
@@ -3298,14 +3599,15 @@ function resolvePassArrival() {
         } else {
             wr.x = bx;
             wr.y = by;
-            wr.catchAnimTimer = 0.72;
+            wr.catchAnimTimer = wr.catchAnimType === 'HEAD_TAP' ? 0.82 : 0.72;
         }
 
 
         state.phase = 'RUN_AFTER_CATCH';
         state.carrier = wr;
+        if (state.gameMode === 'ROAD_TO_GLORY' && state.rtgPosition === 'QB') wr.rtgAutoRun = true;
         state.catchMeter.active = false;
-        showBanner(isDivingCatch ? 'LAYOUT DIVING CATCH!' : 'CAUGHT!', `${wr.attrs.name.toUpperCase()} — USE WASD / ARROWS TO RUN!`, 1.1, '#4ade80');
+        showBanner(isDivingCatch ? 'LAYOUT DIVING CATCH!' : 'CAUGHT!', state.gameMode === 'ROAD_TO_GLORY' && state.rtgPosition === 'QB' ? `${wr.attrs.name.toUpperCase()} — YOUR RECEIVER IS TAKING IT UPFIELD!` : `${wr.attrs.name.toUpperCase()} — USE WASD / ARROWS TO RUN!`, 1.1, '#4ade80');
         syncControlBars();
     } else {
         // DROPPED / DEFLECTED INCOMPLETE -> Bounces off receiver/defender hands with 0 yards gained
@@ -3358,7 +3660,8 @@ function updateDefenseAndBlocking(dt, diff) {
                 // Active block engagement push
                 o.vx = 0;
                 o.vy = 0;
-                nearestDef.x -= 1.6 * dt;
+                const blockPower = 1.0 + ((o.attrs.str || 80) - 70) * 0.035;
+                nearestDef.x -= 1.6 * blockPower * dt;
                 nearestDef.blockedTimer = 0.25;
             }
         }
@@ -3376,7 +3679,8 @@ function updateDefenseAndBlocking(dt, diff) {
 
 
         let tx = d.x, ty = d.y;
-        let moveSpd = (7.2 + ((d.attrs.spd || 82) - 80) * 0.14) * diff.defSpd;
+        const coverageRating = ((d.attrs.mcv || 70) + (d.attrs.zcv || 70)) * 0.5;
+        let moveSpd = (7.2 + ((d.attrs.spd || 82) - 80) * 0.14 + (coverageRating - 70) * 0.012) * diff.defSpd;
         if (d.blockedTimer > 0) moveSpd *= 0.32;
 
 
@@ -3499,11 +3803,11 @@ function updateDefenseAndBlocking(dt, diff) {
                     let moveLabel = 'BROKEN TACKLE!';
                     if (c.moveType === 'TRUCK') {
                         const trk = c.attrs.trk || c.attrs.btk || 82;
-                        moveBonus = (trk - d.attrs.tak) * 0.018;
+                        moveBonus = (trk - d.attrs.tak) * 0.018 + ((c.attrs.str || c.attrs.btk || 75) - 75) * 0.003;
                         moveLabel = `TRUCKED (TRK ${trk} vs TAK ${d.attrs.tak})!`;
                     } else if (c.moveType === 'STIFFARM') {
                         const sfa = c.attrs.sfa || c.attrs.btk || 82;
-                        moveBonus = (sfa - d.attrs.tak) * 0.018;
+                        moveBonus = (sfa - d.attrs.tak) * 0.018 + ((c.attrs.str || c.attrs.btk || 75) - 75) * 0.002;
                         moveLabel = `STIFF ARMED (SFA ${sfa} vs TAK ${d.attrs.tak})!`;
                     } else if (c.moveType === 'SPIN') {
                         const spm = c.attrs.spm || c.attrs.elu || 84;
@@ -3797,10 +4101,164 @@ function draw() {
         drawBanner();
     }
 
+    // Road to Glory first-person camera: perspective view is anchored to the controlled player.
+    if (state.gameMode === 'ROAD_TO_GLORY' && state.rtgFirstPerson) {
+        drawRTGFirstPersonView();
+    }
 
     ctx.restore();
 }
 
+
+
+function drawRTGFirstPersonView() {
+    const player = getRTGPlayer();
+    if (!player) return;
+    const w = canvas.width, h = canvas.height;
+    const cx = w * 0.5;
+    const horizon = h * 0.30;
+    const focal = h * 0.82;
+    const camHeight = 2.15; // eye-level helmet camera, in approximate feet/yard units
+    const forwardDir = -1; // offense advances toward decreasing field X
+    const camX = player.x;
+    const camY = player.y;
+    const home = TEAMS[state.homeCode];
+    const away = TEAMS[state.awayCode];
+
+    ctx.save();
+    // Helmet-camera view completely replaces the overhead field render.
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon + 35);
+    sky.addColorStop(0, '#101b2a');
+    sky.addColorStop(0.72, '#33465a');
+    sky.addColorStop(1, '#75808a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stadium bowl and lights.
+    for (let tier = 0; tier < 3; tier++) {
+        const yy = horizon - 92 + tier * 34;
+        ctx.fillStyle = ['#202936', '#303946', '#171f2a'][tier];
+        ctx.beginPath();
+        ctx.moveTo(0, yy + 24);
+        ctx.quadraticCurveTo(cx, yy - 34 + tier * 5, w, yy + 24);
+        ctx.lineTo(w, yy + 48);
+        ctx.quadraticCurveTo(cx, yy - 8 + tier * 5, 0, yy + 48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(210,220,230,.22)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, yy + 24);
+        ctx.quadraticCurveTo(cx, yy - 34 + tier * 5, w, yy + 24);
+        ctx.stroke();
+    }
+    for (const lx of [w * .18, w * .82]) {
+        ctx.save();
+        ctx.shadowColor = '#e8f4ff'; ctx.shadowBlur = 28;
+        ctx.fillStyle = '#f4f8ff';
+        ctx.beginPath(); ctx.roundRect(lx - 27, horizon - 112, 54, 13, 3); ctx.fill();
+        ctx.restore();
+    }
+
+    // Perspective projection: world X is depth and world Y is the left/right lane.
+    const project = (x, y) => {
+        const depth = (camX - x) * -forwardDir;
+        if (depth <= 0.8 || depth > 75) return null;
+        const z = depth + 1.0;
+        const scale = focal / z;
+        const lateral = y - camY;
+        const groundY = horizon + (focal * camHeight) / z;
+        return { x: cx + lateral * scale * 0.78, y: groundY, scale, depth };
+    };
+
+    // Turf fills the bottom of the helmet view, with perspective mowing bands.
+    const turf = ctx.createLinearGradient(0, horizon, 0, h);
+    turf.addColorStop(0, '#326b2d'); turf.addColorStop(.45, '#236027'); turf.addColorStop(1, '#123d1c');
+    ctx.fillStyle = turf;
+    ctx.beginPath(); ctx.moveTo(cx - 12, horizon); ctx.lineTo(cx + 12, horizon); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+    // Project the two sidelines and hash/yard markings in the real field coordinate system.
+    const drawGroundLine = (x1, y1, x2, y2, color, width) => {
+        const a = project(x1, y1), b = project(x2, y2);
+        if (!a || !b) return;
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, width * (a.scale + b.scale) / 45);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    };
+    for (let x = Math.floor((camX - 70) / 5) * 5; x < camX; x += 5) {
+        const alpha = Math.max(.18, 1 - (camX - x) / 90);
+        drawGroundLine(x, 0, x, 43, `rgba(255,255,255,${alpha * .72})`, 2.4);
+        for (const yy of [17, 21.5, 26]) {
+            const q = project(x, yy);
+            if (q) {
+                ctx.fillStyle = `rgba(255,255,255,${alpha * .78})`;
+                const size = Math.max(1, q.scale * .11);
+                ctx.fillRect(q.x - size / 2, q.y - size / 2, size, size * 2.2);
+            }
+        }
+    }
+    drawGroundLine(camX - 75, 0, camX - 75, 43, 'rgba(255,255,255,.75)', 3);
+    drawGroundLine(camX - 1, 0, camX - 1, 43, 'rgba(255,255,255,.5)', 2);
+    drawGroundLine(camX - 75, 0, camX - 1, 0, 'rgba(255,255,255,.65)', 2);
+    drawGroundLine(camX - 75, 43, camX - 1, 43, 'rgba(255,255,255,.65)', 2);
+
+    // Draw all nearby teammates and defenders as perspective-projected football players.
+    const actors = [...state.offense, ...state.defense]
+        .filter(p => p !== player)
+        .map(p => ({ p, q: project(p.x, p.y) }))
+        .filter(v => v.q && v.q.x > -100 && v.q.x < w + 100)
+        .sort((a, b) => b.q.depth - a.q.depth);
+    actors.forEach(({ p, q }) => {
+        const s = Math.max(.28, Math.min(2.8, q.scale / 20));
+        const x = q.x, gy = q.y;
+        const jersey = p.team?.primary || '#9f1239';
+        const trim = p.team?.secondary || '#fff';
+        const helmet = p.team?.helmet || '#111827';
+        const skin = p.attrs?.skin || '#b9825a';
+        ctx.save(); ctx.translate(x, gy); ctx.scale(s, s);
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 1, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+        // legs and pants
+        ctx.fillStyle = p.team?.pants || '#f3f4f6';
+        ctx.fillRect(-8, -19, 6, 19); ctx.fillRect(2, -19, 6, 19);
+        ctx.fillStyle = '#111827'; ctx.fillRect(-9, -3, 7, 4); ctx.fillRect(2, -3, 7, 4);
+        // shoulder pads and jersey
+        ctx.fillStyle = jersey; ctx.beginPath(); ctx.roundRect(-12, -43, 24, 27, 5); ctx.fill();
+        ctx.fillStyle = trim; ctx.fillRect(-12, -42, 24, 3);
+        ctx.fillStyle = skin; ctx.fillRect(-15, -39, 5, 17); ctx.fillRect(10, -39, 5, 17);
+        // helmet shell, facemask and rear helmet stripe
+        ctx.fillStyle = helmet; ctx.beginPath(); ctx.ellipse(0, -49, 10, 9, 0, Math.PI, Math.PI * 2); ctx.lineTo(10, -46); ctx.lineTo(-10, -46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = trim; ctx.fillRect(-1.3, -57, 2.6, 8);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-8, -46); ctx.lineTo(8, -46); ctx.moveTo(-7, -43); ctx.lineTo(7, -43); ctx.stroke();
+        ctx.restore();
+    });
+
+    // First-person body edges: shoulder pads, jersey sleeves and gloved hands at the bottom corners.
+    const jersey = player.team?.primary || home?.primary || '#8b1538';
+    const trim = player.team?.secondary || home?.secondary || '#fff';
+    const armBob = Math.sin(performance.now() / 115) * (Math.hypot(player.vx || 0, player.vy || 0) > 1 ? 9 : 2);
+    ctx.fillStyle = jersey;
+    ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * .84); ctx.quadraticCurveTo(w * .09, h * .77, w * .27, h * .91); ctx.lineTo(w * .36, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w, h); ctx.lineTo(w, h * .84); ctx.quadraticCurveTo(w * .91, h * .77, w * .73, h * .91); ctx.lineTo(w * .64, h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = trim; ctx.lineWidth = Math.max(8, h * .025);
+    ctx.beginPath(); ctx.moveTo(w * .08, h * .86); ctx.lineTo(w * .27, h * .94); ctx.moveTo(w * .92, h * .86); ctx.lineTo(w * .73, h * .94); ctx.stroke();
+    // Forearms/hands move subtly with the player's running animation.
+    ctx.fillStyle = player.attrs?.skin || '#b9825a';
+    ctx.beginPath(); ctx.moveTo(w * .20, h * .94 + armBob); ctx.quadraticCurveTo(w * .28, h * .84 + armBob, w * .36, h * .91); ctx.lineTo(w * .34, h); ctx.lineTo(w * .19, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * .80, h * .94 - armBob); ctx.quadraticCurveTo(w * .72, h * .84 - armBob, w * .64, h * .91); ctx.lineTo(w * .66, h); ctx.lineTo(w * .81, h); ctx.closePath(); ctx.fill();
+    // Ball is visible in the player's hands only while they actually possess it.
+    if (state.carrier === player || (state.rtgPosition === 'QB' && state.phase === 'DROPBACK')) {
+        const bx = cx, by = h * .88;
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(-.22);
+        ctx.fillStyle = '#7b3f1d'; ctx.beginPath(); ctx.ellipse(0, 0, w * .035, h * .026, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-w * .014, 0); ctx.lineTo(w * .014, 0); ctx.stroke();
+        ctx.restore();
+    }
+
+    // Minimal helmet HUD, leaving the main field unobstructed.
+    ctx.fillStyle = 'rgba(3,8,16,.68)'; ctx.fillRect(14, 14, 218, 34);
+    ctx.fillStyle = '#fff'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`${state.rtgPosition} • HELMET CAM`, 25, 36);
+    ctx.restore();
+}
 
 function drawCameramanBroadcastPIP() {
     const pipW = 165;
@@ -3882,7 +4340,11 @@ function drawBall() {
 
     ctx.save();
     ctx.translate(bx, by);
-    ctx.rotate(state.ball.spinAngle || 0);
+    const spiral = state.ball.spinAngle || 0;
+    ctx.rotate(spiral);
+    const profile = Math.max(0.10, Math.abs(Math.cos(spiral)));
+    const lengthProfile = 0.78 + Math.abs(Math.sin(spiral)) * 0.22;
+    ctx.scale(lengthProfile, profile);
     ctx.fillStyle = '#78350f';
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
@@ -3894,10 +4356,13 @@ function drawBall() {
 
     // White football laces
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.moveTo(-2.5, -1.5);
     ctx.lineTo(2.5, -1.5);
+    ctx.moveTo(-1.8, -2.6); ctx.lineTo(-1.8, -0.4);
+    ctx.moveTo(0, -2.6); ctx.lineTo(0, -0.4);
+    ctx.moveTo(1.8, -2.6); ctx.lineTo(1.8, -0.4);
     ctx.stroke();
     ctx.restore();
 }
@@ -3937,6 +4402,7 @@ function drawPlayer(p) {
     else if (state.phase === 'PRE_SNAP' && p.blocker) pose = 'PRE_SNAP_CENTER';
     else if (p.throwAnimTimer > 0) pose = 'QB_THROW';
     else if (p.handoffTimer > 0) pose = 'QB_HANDOFF';
+    else if (p.catchAnimTimer > 0 && p.catchAnimType === 'HEAD_TAP') pose = 'HEAD_TAP_CATCH';
     else if (p.catchAnimTimer > 0 && p.catchAnimType === 'JUMP') pose = 'JUMP_CATCH';
     else if (p.catchAnimTimer > 0 && p.catchAnimType === 'DIVE') pose = 'DIVE_CATCH';
     else if (p.catchAnimTimer > 0 && p.catchAnimType === 'OVER_SHOULDER') pose = 'OVER_SHOULDER_CATCH';
@@ -3960,6 +4426,10 @@ function drawPlayer(p) {
         const prog = 1 - p.moveTimer / dur;
         const jmpScale = 0.78 + ((p.attrs.jmp || 80) - 70) * 0.014;
         jumpLift = Math.sin(prog * Math.PI) * (24 * jmpScale);
+    } else if (pose === 'HEAD_TAP_CATCH') {
+        const prog = 1 - p.catchAnimTimer / 0.82;
+        const spcScale = 0.9 + ((p.attrs.spc || 82) - 75) * 0.012;
+        jumpLift = Math.sin(prog * Math.PI) * (27 * spcScale);
     } else if (pose === 'JUMP_CATCH') {
         const prog = 1 - p.catchAnimTimer / 0.72;
         const spcScale = 0.85 + ((p.attrs.spc || p.attrs.jmp || 82) - 75) * 0.012;
@@ -4005,7 +4475,7 @@ function drawPlayer(p) {
 
 
     const bob = (!isHorizontal && isMoving) ? Math.abs(Math.sin(p.anim)) * 2.4 : 0;
-    const facing = p.isHome ? -1 : 1;
+    const facing = (p.catchFacingOverride !== undefined && p.catchFacingOverride !== null) ? p.catchFacingOverride : (p.isHome ? -1 : 1);
 
 
     ctx.save();
@@ -4525,6 +4995,11 @@ function drawPlayer(p) {
     else if (pose === 'RUN') ctx.rotate(0.07);
     else if (pose === 'PRE_SNAP_CENTER') ctx.rotate(0.42);
     else if (pose === 'OVER_SHOULDER_CATCH') ctx.rotate(-0.18);
+    else if (pose === 'HEAD_TAP_CATCH') ctx.rotate(-0.08 + Math.sin(performance.now() * 0.025 + (p.catchAnimSeed || 0)) * 0.06);
+    if (p.catchAnimTimer > 0 && ['JUMP','DIVE','HANDS','OVER_SHOULDER','HEAD_TAP'].includes(p.catchAnimType)) {
+        const v = p.catchAnimVariant || 1;
+        ctx.rotate(Math.sin(performance.now() * 0.018 + (p.catchAnimSeed || 0)) * (v * 0.012));
+    }
 
 
     // Back Arm
@@ -4536,8 +5011,12 @@ function drawPlayer(p) {
         drawDetailedArm(-7, -13, -2.55, 10.5, true);
     } else if (pose === 'QB_HANDOFF') {
         drawDetailedArm(7, -11, -1.35, 10.5, false);
+    } else if (pose === 'HEAD_TAP_CATCH') {
+        const v = p.catchAnimVariant || 1;
+        drawDetailedArm(-7, -13, -2.65 - v * 0.07, 11.0 + v * 0.35, false);
     } else if (pose === 'JUMP_CATCH' || pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        drawDetailedArm(-7, -13, -2.75, 11.0, false);
+        const v = p.catchAnimVariant || 1;
+        drawDetailedArm(-7, -13, -2.75 + (v - 3) * 0.10, 11.0, false);
     } else if (pose === 'OVER_SHOULDER_CATCH') {
         drawDetailedArm(-7, -13, -2.2, 10.5, true);
     } else if (pose === 'REFEREE') {
@@ -4645,9 +5124,14 @@ function drawPlayer(p) {
     } else if (pose === 'TRUCK') {
         drawDetailedArm(7, -11, -1.15, 9.5, isCarrier);
     } else if (pose === 'RECEIVING' || pose === 'OVER_SHOULDER_CATCH') {
-        drawDetailedArm(7, -12, -1.35, 10.5, isCarrier);
+        const v = p.catchAnimVariant || 1;
+        drawDetailedArm(7, -12, -1.35 + (v - 3) * 0.12, 10.5, isCarrier);
+    } else if (pose === 'HEAD_TAP_CATCH') {
+        const v = p.catchAnimVariant || 1;
+        drawDetailedArm(7, -13, -2.55 - v * 0.06, 11.0, isCarrier);
     } else if (pose === 'JUMP_CATCH' || pose === 'CELEBRATE' || pose === 'TD_SPIKE') {
-        drawDetailedArm(7, -13, -2.65, 11.0, isCarrier);
+        const v = p.catchAnimVariant || 1;
+        drawDetailedArm(7, -13, -2.65 + (v - 3) * 0.10, 11.0, isCarrier);
     } else if (pose === 'PRE_SNAP_CENTER') {
         drawDetailedArm(7, -10, -0.35, 10.5, false);
     } else {
@@ -4888,7 +5372,7 @@ canvas.addEventListener('mousedown', e => {
     const yx = pxToYardX(e.clientX - rect.left);
     const yy = pxToYardY(e.clientY - rect.top);
     if (state.phase === 'DROPBACK') {
-        throwPass(yx, yy);
+        throwPass(yx, yy, e.shiftKey);
     } else if (state.phase === 'BALL_IN_AIR') {
         startCatchHold();
     }
@@ -4944,6 +5428,7 @@ window.addEventListener('keydown', e => {
         if (e.code === 'Space') { e.preventDefault(); callForBallOneVOne(); }
         if (e.code === 'KeyE') triggerOneVOneCut();
     } else if (state.phase === 'DROPBACK') {
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') state.passStyle = 'BULLET';
         if (e.code === 'KeyE') qbScramble();
     } else if (state.phase === 'BALL_IN_AIR') {
         if (e.code === 'Space') { e.preventDefault(); startCatchHold(); }
@@ -4959,6 +5444,7 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('keyup', e => {
     state.keys[e.code] = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') state.passStyle = 'LOB';
     if (e.code === 'Space' && state.phase === 'BALL_IN_AIR') {
         releaseCatchHold();
     }
@@ -4984,6 +5470,32 @@ window.onload = function () {
     initTeamSelectUI();
     selectMenuMode('QUICK_PLAY');
     requestAnimationFrame(gameLoop);
+
+    // Startup checks exercise key game data and rendering prerequisites.
+    const checks = [
+        ['CHECKING FIELD & TEAM DATA...', () => !!(canvas && ctx && TEAMS[state.homeCode] && TEAMS[state.awayCode])],
+        ['CHECKING PLAYER ATTRIBUTES...', () => TEAMS[state.homeCode].roster.every(p => p && typeof p.spd === 'number' && typeof p.ovr === 'number')],
+        ['CHECKING PASS & CATCH SYSTEMS...', () => typeof throwPass === 'function' && typeof resolvePassArrival === 'function' && typeof drawBall === 'function'],
+        ['CHECKING GAMEPLAY CONTROLS...', () => typeof snapBall === 'function' && typeof triggerRunnerMove === 'function']
+    ];
+    const bootStart = performance.now();
+    let passed = true;
+    const bootStatus = document.getElementById('bootStatus');
+    const bootProgress = document.getElementById('bootProgress');
+    function runBootCheck(i) {
+        if (i < checks.length) {
+            bootStatus.textContent = checks[i][0];
+            try { passed = checks[i][1]() && passed; } catch (err) { passed = false; console.error('Startup check failed:', err); }
+            bootProgress.style.width = `${Math.round(((i + 1) / checks.length) * 85)}%`;
+            setTimeout(() => runBootCheck(i + 1), 450);
+            return;
+        }
+        bootStatus.textContent = passed ? 'ALL CHECKS PASSED — READY TO PLAY' : 'CHECKS FINISHED — SEE CONSOLE FOR DETAILS';
+        bootProgress.style.width = '100%';
+        const remaining = Math.max(0, 5000 - (performance.now() - bootStart));
+        setTimeout(() => document.getElementById('bootLoader').classList.add('hidden'), remaining + 250);
+    }
+    runBootCheck(0);
 };
 </script>
 </body>
